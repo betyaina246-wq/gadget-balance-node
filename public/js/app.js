@@ -68,6 +68,7 @@ const VIEWS = {
 let boot = null;
 let currentUser = null;
 let lastRenderedKey = '';
+let shellListeners = null;
 
 async function getBoot(force = false) {
   if (!boot || force) boot = await api.get('/api/bootstrap');
@@ -261,10 +262,39 @@ function renderShell(role, module, data) {
   const child = data.child;
 
   app.innerHTML = `<div class="shell">
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-mark"><img src="/assets/logo.png" alt="Logo Gadget Balance" /></div>
-        <div><strong>Gadget Balance</strong><span>Interprofessional Education</span></div>
+    <header class="appbar">
+      <div class="appbar-left">
+        <div class="brand">
+          <div class="brand-mark"><img src="/assets/logo.png" alt="Logo Gadget Balance" /></div>
+          <div class="brand-text"><strong>Gadget Balance</strong><span>Interprofessional Education</span></div>
+        </div>
+        <button class="icon-btn" data-menu-toggle aria-label="Buka menu" aria-expanded="false" aria-controls="app-menu">
+          <span class="burger" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="profile">
+        <button class="profile-btn" data-profile-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Menu profil">
+          <span class="avatar ${meta.color === 'teal' ? '' : meta.color}" style="width:32px;height:32px;font-size:12px">${escapeHtml(initials(user?.name || meta.label))}</span>
+          <span class="profile-name">${escapeHtml(user?.name || meta.label)}</span>
+          <span class="caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="dropdown" data-profile-menu role="menu" hidden>
+          <div class="dd-head">
+            <strong>${escapeHtml(user?.name || meta.label)}</strong>
+            <small>${escapeHtml(meta.full)} · @${escapeHtml(user?.username || role)}</small>
+          </div>
+          <button class="dd-item" data-password role="menuitem">🔑 Ubah kata sandi</button>
+          <button class="dd-item danger" data-logout role="menuitem">⏻ Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="nav-backdrop" data-menu-close hidden></div>
+
+    <aside class="sidebar" id="app-menu" data-sidebar>
+      <div class="sidebar-head">
+        <span class="nav-label">Menu ${escapeHtml(meta.label)}</span>
+        <button class="icon-btn sm" data-menu-close aria-label="Tutup menu">✕</button>
       </div>
       ${
         child
@@ -278,7 +308,6 @@ function renderShell(role, module, data) {
           : `<div class="patient-mini"><div class="small">Belum ada data anak. Tambahkan lewat role Admin.</div></div>`
       }
       <nav class="nav">
-        <div class="nav-label">Menu ${escapeHtml(meta.label)}</div>
         ${navModules
           .map(
             (m) => `<a href="#/${role}/${m}" class="${m === module ? 'active' : ''}">
@@ -287,14 +316,6 @@ function renderShell(role, module, data) {
           )
           .join('')}
       </nav>
-      <div class="sidebar-foot">
-        <div class="user-chip">
-          <div class="avatar ${meta.color === 'teal' ? '' : meta.color}" style="width:32px;height:32px;font-size:12px">${escapeHtml(initials(user?.name || meta.label))}</div>
-          <div><strong>${escapeHtml(user?.name || meta.label)}</strong><small>${escapeHtml(meta.full)} · @${escapeHtml(user?.username || role)}</small></div>
-        </div>
-        <button class="btn sm ghost" data-password style="justify-content:flex-start">🔑 Ubah kata sandi</button>
-        <button class="btn sm ghost" data-logout style="justify-content:flex-start">⏻ Keluar</button>
-      </div>
     </aside>
     <div class="main">
       <header class="topbar">
@@ -304,12 +325,53 @@ function renderShell(role, module, data) {
         </div>
         <div class="topbar-actions">
           <span class="badge gray">🧒 ${escapeHtml(child?.name || 'Belum ada pasien')}</span>
-          <button class="btn sm" data-logout>Keluar</button>
         </div>
       </header>
       <div class="content" id="view"></div>
     </div>
   </div>`;
+
+  const sidebar = app.querySelector('[data-sidebar]');
+  const backdrop = app.querySelector('.nav-backdrop');
+  const menuToggle = app.querySelector('[data-menu-toggle]');
+  const profileBtn = app.querySelector('[data-profile-toggle]');
+  const profileMenu = app.querySelector('[data-profile-menu]');
+
+  const setMenu = (open) => {
+    sidebar.classList.toggle('open', open);
+    backdrop.hidden = !open;
+    menuToggle.setAttribute('aria-expanded', String(open));
+  };
+
+  const setProfile = (open) => {
+    profileMenu.hidden = !open;
+    profileBtn.setAttribute('aria-expanded', String(open));
+  };
+
+  if (shellListeners) shellListeners.abort();
+  shellListeners = new AbortController();
+  const { signal } = shellListeners;
+
+  menuToggle.addEventListener('click', () => setMenu(!sidebar.classList.contains('open')));
+  app.querySelectorAll('[data-menu-close]').forEach((el) => el.addEventListener('click', () => setMenu(false)));
+  sidebar.querySelectorAll('.nav a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+
+  profileBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setProfile(profileMenu.hidden);
+  });
+
+  document.addEventListener('click', () => setProfile(false), { signal });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape') {
+        setMenu(false);
+        setProfile(false);
+      }
+    },
+    { signal }
+  );
 
   app.querySelectorAll('[data-logout]').forEach((btn) => btn.addEventListener('click', logout));
   app.querySelectorAll('[data-password]').forEach((btn) => btn.addEventListener('click', changePassword));
