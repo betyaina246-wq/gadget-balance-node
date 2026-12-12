@@ -268,6 +268,18 @@ function sameOrigin(req) {
   }
 }
 
+/** Saat berjalan di balik proxy (Railway/Render), paksa http -> https. */
+function redirectToHttps(req, res) {
+  if (!FORCE_HTTP) return false;
+  const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  if (proto !== 'http') return false;
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  if (!host) return false;
+  res.writeHead(308, { Location: `https://${host}${req.url}` });
+  res.end();
+  return true;
+}
+
 function securityHeaders(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -1156,6 +1168,7 @@ function serveStatic(req, res, pathname) {
 function handleRequest(secure) {
   return async (req, res) => {
     securityHeaders(req, res);
+    if (redirectToHttps(req, res)) return;
     const url = new URL(req.url, `${secure ? 'https' : 'http'}://${req.headers.host || 'localhost'}`);
     const pathname = url.pathname;
 
