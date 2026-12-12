@@ -8,6 +8,17 @@
     <link rel="icon" type="image/png" href="/assets/logo.png" />
     <link rel="apple-touch-icon" href="/assets/logo.png" />
     <link rel="stylesheet" href="/css/styles.css" />
+    <script>
+      // Railway meneruskan semua permintaan sebagai "https" ke aplikasi,
+      // jadi pengalihan http -> https dilakukan di sisi browser.
+      // Alamat lokal (localhost/LAN) dikecualikan agar server lokal tetap bisa dipakai.
+      if (
+        location.protocol === 'http:' &&
+        !/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)
+      ) {
+        location.replace('https://' + location.host + location.pathname + location.search);
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
