@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: gadget-balance
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: FORCE_HTTP
+        value: "1"

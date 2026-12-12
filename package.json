@@ -1,0 +1,13 @@
+{
+  "name": "gadget-balance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistem Gadget Balance - Interprofessional Education pasien anak usia 4 tahun",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
