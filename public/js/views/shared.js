@@ -1,4 +1,4 @@
-import { escapeHtml, calcAge, fmtDate, fmtDuration, fmtHours, statusBadge, initials } from '../ui.js';
+import { escapeHtml, calcAge, fmtDate, fmtDateLong, fmtDuration, fmtHours, statusBadge, initials, ROLE_META } from '../ui.js';
 import { gaugeHtml } from '../charts.js';
 
 export const loadingHtml = (text = 'Memuat data…') =>
@@ -12,9 +12,21 @@ export function errorHtml(error) {
   </div></div>`;
 }
 
+/** Baris ketiga header: peran pengguna · tanggal hari ini. */
+function pageMeta() {
+  const role = (location.hash.match(/^#\/([^/]+)/) || [])[1];
+  const roleFull = ROLE_META[role]?.full || '';
+  const date = fmtDateLong(new Date());
+  return roleFull ? `${roleFull} · ${date}` : date;
+}
+
 export function pageHead(title, subtitle, actions = '') {
   return `<div class="page-head">
-    <div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p></div>
+    <div>
+      <h1>${escapeHtml(title)}</h1>
+      <p>${escapeHtml(subtitle)}</p>
+      <div class="page-meta">${escapeHtml(pageMeta())}</div>
+    </div>
     ${actions ? `<div class="head-actions">${actions}</div>` : ''}
   </div>`;
 }

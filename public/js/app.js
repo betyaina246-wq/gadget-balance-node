@@ -5,7 +5,6 @@ import {
   MODULE_ICONS,
   escapeHtml,
   calcAge,
-  fmtDateLong,
   initials,
   toast,
   openForm,
@@ -268,23 +267,25 @@ function renderShell(role, module, data) {
           <div class="brand-mark"><img src="/assets/logo.png" alt="Logo Gadget Balance" /></div>
           <div class="brand-text"><strong>Gadget Balance</strong><span>Interprofessional Education</span></div>
         </div>
+      </div>
+      <div class="appbar-right">
         <button class="icon-btn" data-menu-toggle aria-label="Buka menu" aria-expanded="false" aria-controls="app-menu">
           <span class="burger" aria-hidden="true"></span>
         </button>
-      </div>
-      <div class="profile">
-        <button class="profile-btn" data-profile-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Menu profil">
-          <span class="avatar ${meta.color === 'teal' ? '' : meta.color}" style="width:32px;height:32px;font-size:12px">${escapeHtml(initials(user?.name || meta.label))}</span>
-          <span class="profile-name">${escapeHtml(user?.name || meta.label)}</span>
-          <span class="caret" aria-hidden="true">▾</span>
-        </button>
-        <div class="dropdown" data-profile-menu role="menu" hidden>
-          <div class="dd-head">
-            <strong>${escapeHtml(user?.name || meta.label)}</strong>
-            <small>${escapeHtml(meta.full)} · @${escapeHtml(user?.username || role)}</small>
+        <div class="profile">
+          <button class="profile-btn" data-profile-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Menu profil">
+            <span class="avatar ${meta.color === 'teal' ? '' : meta.color}" style="width:32px;height:32px;font-size:12px">${escapeHtml(initials(user?.name || meta.label))}</span>
+            <span class="profile-name">${escapeHtml(user?.name || meta.label)}</span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="dropdown" data-profile-menu role="menu" hidden>
+            <div class="dd-head">
+              <strong>${escapeHtml(user?.name || meta.label)}</strong>
+              <small>${escapeHtml(meta.full)} · @${escapeHtml(user?.username || role)}</small>
+            </div>
+            <button class="dd-item" data-password role="menuitem">🔑 Ubah kata sandi</button>
+            <button class="dd-item danger" data-logout role="menuitem">⏻ Keluar</button>
           </div>
-          <button class="dd-item" data-password role="menuitem">🔑 Ubah kata sandi</button>
-          <button class="dd-item danger" data-logout role="menuitem">⏻ Keluar</button>
         </div>
       </div>
     </header>
@@ -318,15 +319,6 @@ function renderShell(role, module, data) {
       </nav>
     </aside>
     <div class="main">
-      <header class="topbar">
-        <div>
-          <div class="tb-title">${escapeHtml(MODULE_LABELS[module] || module)}</div>
-          <div class="tb-sub">${escapeHtml(meta.full)} · ${escapeHtml(fmtDateLong(new Date()))}</div>
-        </div>
-        <div class="topbar-actions">
-          <span class="badge gray">🧒 ${escapeHtml(child?.name || 'Belum ada pasien')}</span>
-        </div>
-      </header>
       <div class="content" id="view"></div>
     </div>
   </div>`;
