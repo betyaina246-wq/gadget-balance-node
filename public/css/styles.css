@@ -1291,6 +1291,7 @@ button {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   padding: 20px;
+  min-width: 0;
 }
 
 .card.tight {
@@ -1339,6 +1340,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-width: 0;
 }
 
 .row {
@@ -2334,7 +2336,7 @@ td.actions .btn {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .grid-2-1 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2370,7 +2372,7 @@ td.actions .btn {
 @media (max-width: 680px) {
   .grid-2,
   .grid-3 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .profile-name {
@@ -2392,7 +2394,7 @@ td.actions .btn {
   }
 
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .landing {
@@ -2419,11 +2421,30 @@ td.actions .btn {
     max-width: none;
   }
 
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal,
+  .modal.wide {
+    max-width: 100%;
+    max-height: 94vh;
+  }
+
   .modal-body,
   .modal-head,
   .modal-foot {
     padding-left: 16px;
     padding-right: 16px;
+  }
+
+  .modal-foot {
+    flex-wrap: wrap;
+  }
+
+  .modal-foot .btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }
 
