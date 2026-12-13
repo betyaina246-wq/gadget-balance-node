@@ -1082,6 +1082,16 @@ add('GET', '/api/team', () => {
   const materials = db.prepare('SELECT * FROM materials ORDER BY id DESC LIMIT 10').all();
   const documents = db.prepare('SELECT * FROM ars_documents ORDER BY id DESC LIMIT 10').all();
   const carePlans = db.prepare('SELECT * FROM care_plans WHERE child_id = ? ORDER BY id DESC').all(child.id);
+  const assessments = db
+    .prepare(`SELECT * FROM assessments WHERE child_id = ? AND data NOT IN ('{}', '') ORDER BY updated_at DESC LIMIT 10`)
+    .all(child.id);
+
+  const ASSESSMENT_LABELS = {
+    baseline: 'Baseline',
+    impl1: 'Implementasi 1',
+    impl2: 'Implementasi 2',
+    final: 'Evaluasi Akhir',
+  };
 
   const timeline = [
     ...gadget.map((r) => ({ role: 'parent', type: 'Catatan gadget', title: `${r.duration_min} menit · ${r.device || '-'}`, detail: r.activity || r.notes || '', ts: r.created_at })),
@@ -1090,6 +1100,8 @@ add('GET', '/api/team', () => {
     ...notes.map((r) => ({ role: r.role, type: 'Catatan interprofesi', title: r.author || r.role, detail: r.content, ts: r.created_at })),
     ...materials.map((r) => ({ role: 'pharmacy', type: 'Materi edukasi', title: r.title, detail: `${r.status} · ${r.category || ''}`, ts: r.updated_at || r.created_at })),
     ...documents.map((r) => ({ role: 'ars', type: r.type, title: r.title, detail: `${r.status} · ${r.doc_date || ''}`, ts: r.updated_at || r.created_at })),
+    ...carePlans.map((r) => ({ role: 'nurse', type: 'Rencana asuhan', title: r.title, detail: `${r.status}${r.pic ? ` · ${r.pic}` : ''}`, ts: r.created_at })),
+    ...assessments.map((r) => ({ role: 'nurse', type: 'Asesmen', title: ASSESSMENT_LABELS[r.phase] || r.phase, detail: r.summary || '', ts: r.updated_at })),
   ]
     .filter((item) => item.ts)
     .sort((a, b) => String(b.ts).localeCompare(String(a.ts)))
@@ -1100,15 +1112,6 @@ add('GET', '/api/team', () => {
     notes,
     timeline,
     carePlans,
-    contributions: {
-      parent: db.prepare(
-        `SELECT (SELECT COUNT(*) FROM gadget_logs) + (SELECT COUNT(*) FROM sleep_logs) + (SELECT COUNT(*) FROM mood_logs) AS c`
-      ).get().c,
-      nurse: db.prepare(`SELECT COUNT(*) AS c FROM assessments WHERE data NOT IN ('{}', '')`).get().c + carePlans.length,
-      pharmacy: db.prepare('SELECT COUNT(*) AS c FROM materials').get().c,
-      ars: db.prepare('SELECT COUNT(*) AS c FROM ars_documents').get().c,
-      admin: db.prepare('SELECT COUNT(*) AS c FROM users').get().c,
-    },
     counts: {
       notes: notes.length,
       logs: gadget.length + sleep.length + mood.length,

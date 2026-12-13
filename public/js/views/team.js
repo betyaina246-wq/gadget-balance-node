@@ -11,22 +11,12 @@ import {
   openForm,
   confirmDialog,
 } from '../ui.js';
-import { loadingHtml, errorHtml, pageHead, statCard, scoreCard, alertsCard, patientBanner } from './shared.js';
-
-const ROLE_ORDER = ['parent', 'nurse', 'pharmacy', 'ars', 'admin'];
-const ROLE_ACTIVITY = {
-  parent: 'Catatan harian',
-  nurse: 'Asesmen & rencana',
-  pharmacy: 'Materi edukasi',
-  ars: 'Dokumen',
-  admin: 'Akun pengguna',
-};
+import { loadingHtml, errorHtml, pageHead, scoreCard, alertsCard, patientBanner } from './shared.js';
 
 export async function team(root, ctx) {
   root.innerHTML = loadingHtml();
   try {
     const [team, score] = await Promise.all([api.get('/api/team'), api.get('/api/score?days=14')]);
-    const maxContribution = Math.max(1, ...Object.values(team.contributions));
 
     root.innerHTML =
       pageHead(
@@ -38,19 +28,7 @@ export async function team(root, ctx) {
         team.child,
         `<span class="badge gray">${team.counts.notes} catatan interprofesi</span>`
       ) +
-      `<div class="stat-grid" style="margin-top:18px">
-        ${ROLE_ORDER.map((role) => {
-          const meta = ROLE_META[role];
-          return statCard({
-            icon: meta.icon,
-            label: meta.label,
-            value: team.contributions[role] ?? 0,
-            hint: ROLE_ACTIVITY[role],
-            tone: role === 'parent' ? 'amber' : role === 'nurse' ? '' : role === 'pharmacy' ? 'sky' : role === 'ars' ? 'rose' : 'violet',
-          });
-        }).join('')}
-      </div>
-      <div class="grid-2">
+      `<div class="grid-2" style="margin-top:18px">
         ${scoreCard(score, { subtitle: 'Dihitung dari data yang diisi seluruh tim' })}
         ${alertsCard(score.alerts)}
       </div>
@@ -72,21 +50,6 @@ export async function team(root, ctx) {
           }
         </div>
         <div class="stack">
-          <div class="card">
-            <div class="card-head"><div><div class="card-title">Kontribusi tim</div><div class="card-sub">Jumlah data yang diisi</div></div></div>
-            <div class="stack" style="gap:12px">
-              ${ROLE_ORDER.map((role) => {
-                const count = team.contributions[role] ?? 0;
-                return `<div>
-                  <div class="spread small" style="margin-bottom:4px">
-                    <span>${ROLE_META[role].icon} ${escapeHtml(ROLE_META[role].label)}</span>
-                    <strong>${count}</strong>
-                  </div>
-                  <div class="progress"><span style="width:${(count / maxContribution) * 100}%"></span></div>
-                </div>`;
-              }).join('')}
-            </div>
-          </div>
           <div class="card">
             <div class="card-head"><div><div class="card-title">Rencana asuhan</div><div class="card-sub">${team.carePlans.filter((p) => p.status === 'Berjalan').length} berjalan</div></div></div>
             <div class="stack" style="gap:10px">
