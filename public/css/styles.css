@@ -1958,6 +1958,31 @@ td.actions .btn {
   margin-bottom: 18px;
 }
 
+.stepper.vertical {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.stepper.vertical .step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+}
+
+.stepper.vertical .step .step-no {
+  margin-bottom: 0;
+  flex: 0 0 auto;
+}
+
+.stepper.vertical .step strong {
+  flex: 1 1 auto;
+}
+
+.stepper.vertical .step small {
+  flex: 0 0 auto;
+}
+
 .step {
   text-align: left;
   background: var(--surface);

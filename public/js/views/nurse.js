@@ -168,54 +168,54 @@ export async function dashboard(root, ctx) {
         <div class="card-head"><div><div class="card-title">Screen time harian</div><div class="card-sub">Target ${score.target} menit/hari</div></div></div>
         ${screenChart(score.days, score.target)}
       </div>
-      <div class="grid-2-1" style="margin-top:18px">
-        <div class="card">
-          <div class="card-head"><div><div class="card-title">Progres asesmen keperawatan</div><div class="card-sub">Baseline, implementasi 1 & 2, evaluasi akhir</div></div></div>
-          <div class="stepper" style="margin-bottom:0">
-            ${PHASES.map((phase, index) => {
-              const done = isFilled(assessments[phase.key]?.data);
-              return `<a class="step ${done ? 'done' : ''}" href="#/nurse/assessment" style="text-decoration:none;color:inherit">
-                <div class="step-no">${done ? '✓' : index + 1}</div>
-                <strong>${phase.label}</strong>
-                <small>${done ? 'Terisi' : 'Belum diisi'}</small>
-              </a>`;
-            }).join('')}
-          </div>
-          <div class="divider"></div>
-          <div class="table-wrap">
-            <table class="data">
-              <thead><tr><th>Rencana asuhan</th><th>PIC</th><th>Status</th></tr></thead>
-              <tbody>
-                ${
-                  plans.length
-                    ? plans
-                        .slice(0, 5)
-                        .map(
-                          (p) => `<tr><td class="cell-title">${escapeHtml(p.title)}</td><td>${escapeHtml(p.pic || '—')}</td><td>${statusBadge(p.status)}</td></tr>`
-                        )
-                        .join('')
-                    : `<tr><td colspan="3"><div class="empty">Belum ada rencana asuhan.</div></td></tr>`
-                }
-              </tbody>
-            </table>
-          </div>
+      <div class="card" style="margin-top:18px">
+        <div class="card-head"><div><div class="card-title">Progres asesmen keperawatan</div><div class="card-sub">Baseline, implementasi 1 & 2, evaluasi akhir</div></div></div>
+        <div class="stepper vertical" style="margin-bottom:0">
+          ${PHASES.map((phase, index) => {
+            const done = isFilled(assessments[phase.key]?.data);
+            return `<a class="step ${done ? 'done' : ''}" href="#/nurse/assessment" style="text-decoration:none;color:inherit">
+              <div class="step-no">${done ? '✓' : index + 1}</div>
+              <strong>${phase.label}</strong>
+              <small>${done ? 'Terisi' : 'Belum diisi'}</small>
+            </a>`;
+          }).join('')}
         </div>
-        <div class="card">
-          <div class="card-head"><div><div class="card-title">Catatan orang tua terbaru</div><div class="card-sub">Sumber data monitoring</div></div></div>
-          ${
-            recent.length
-              ? `<ul class="timeline">${recent
-                  .map(
-                    (item) => `<li class="tl-item">
-                      <div class="tl-meta"><span>${item.icon} ${escapeHtml(relativeTime(item.ts))}</span></div>
-                      <strong>${escapeHtml(item.title)}</strong>
-                      ${item.detail ? `<p>${escapeHtml(item.detail)}</p>` : ''}
-                    </li>`
-                  )
-                  .join('')}</ul>`
-              : `<div class="empty">Belum ada catatan.</div>`
-          }
+      </div>
+      <div class="card" style="margin-top:18px">
+        <div class="card-head"><div><div class="card-title">Rencana asuhan</div><div class="card-sub">${activePlans} berjalan dari ${plans.length} rencana</div></div></div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Rencana asuhan</th><th>PIC</th><th>Status</th></tr></thead>
+            <tbody>
+              ${
+                plans.length
+                  ? plans
+                      .slice(0, 5)
+                      .map(
+                        (p) => `<tr><td class="cell-title">${escapeHtml(p.title)}</td><td>${escapeHtml(p.pic || '—')}</td><td>${statusBadge(p.status)}</td></tr>`
+                      )
+                      .join('')
+                  : `<tr><td colspan="3"><div class="empty">Belum ada rencana asuhan.</div></td></tr>`
+              }
+            </tbody>
+          </table>
         </div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <div class="card-head"><div><div class="card-title">Catatan orang tua terbaru</div><div class="card-sub">Sumber data monitoring</div></div></div>
+        ${
+          recent.length
+            ? `<ul class="timeline">${recent
+                .map(
+                  (item) => `<li class="tl-item">
+                    <div class="tl-meta"><span>${item.icon} ${escapeHtml(relativeTime(item.ts))}</span></div>
+                    <strong>${escapeHtml(item.title)}</strong>
+                    ${item.detail ? `<p>${escapeHtml(item.detail)}</p>` : ''}
+                  </li>`
+                )
+                .join('')}</ul>`
+            : `<div class="empty">Belum ada catatan.</div>`
+        }
       </div>`;
   } catch (error) {
     root.innerHTML = errorHtml(error);
