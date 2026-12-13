@@ -17,7 +17,7 @@ import {
   relativeTime,
 } from '../ui.js';
 import { loadingHtml, errorHtml, pageHead, statCard, scoreCard, alertsCard, patientBanner, emptyCard } from './shared.js';
-import { screenChart, scoreChart } from '../charts.js';
+import { screenChart } from '../charts.js';
 
 const DEVICES = ['Handphone', 'Tablet', 'Televisi', 'Laptop', 'Lainnya'];
 const QUALITIES = ['Baik', 'Cukup', 'Buruk'];
@@ -67,16 +67,10 @@ export async function dashboard(root, ctx) {
         ${scoreCard(score, { subtitle: 'Dihitung otomatis dari catatan harian Anda' })}
         ${alertsCard(score.alerts)}
       </div>
-      <div class="grid-2" style="margin-top:18px">
-        <div class="card">
-          <div class="card-head"><div><div class="card-title">Screen time 7 hari</div><div class="card-sub">Batang merah berarti melewati target</div></div><span class="badge ${score.overall >= 80 ? 'green' : score.overall >= 60 ? 'amber' : 'red'}">${escapeHtml(score.label)}</span></div>
-          ${screenChart(score.days.slice(-7), score.target)}
-          <div class="chart-legend"><span><i style="background:#14b8a6"></i>Dalam target</span><span><i style="background:#f43f5e"></i>Melebihi target</span><span><i style="background:#d97706"></i>Target</span></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><div class="card-title">Tren balance score</div><div class="card-sub">Rata-rata ${score.overall ?? '—'} dari 100</div></div></div>
-          ${scoreChart(score.days)}
-        </div>
+      <div class="card" style="margin-top:18px">
+        <div class="card-head"><div><div class="card-title">Screen time 7 hari</div><div class="card-sub">Batang merah berarti melewati target</div></div><span class="badge ${score.overall >= 80 ? 'green' : score.overall >= 60 ? 'amber' : 'red'}">${escapeHtml(score.label)}</span></div>
+        ${screenChart(score.days.slice(-7), score.target)}
+        <div class="chart-legend"><span><i style="background:#14b8a6"></i>Dalam target</span><span><i style="background:#f43f5e"></i>Melebihi target</span><span><i style="background:#d97706"></i>Target</span></div>
       </div>
       <div class="grid-2-1" style="margin-top:18px">
         <div class="card">

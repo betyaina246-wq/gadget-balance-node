@@ -23,7 +23,7 @@ import {
   alertsCard,
   patientBanner,
 } from './shared.js';
-import { scoreChart, screenChart } from '../charts.js';
+import { screenChart } from '../charts.js';
 
 const PHASES = [
   {
@@ -164,15 +164,9 @@ export async function dashboard(root, ctx) {
         ${scoreCard(score, { subtitle: 'Dari catatan harian orang tua' })}
         ${alertsCard(score.alerts)}
       </div>
-      <div class="grid-2" style="margin-top:18px">
-        <div class="card">
-          <div class="card-head"><div><div class="card-title">Tren balance score</div><div class="card-sub">14 hari terakhir</div></div><span class="badge ${score.overall >= 80 ? 'green' : score.overall >= 60 ? 'amber' : 'red'}">${escapeHtml(score.label)}</span></div>
-          ${scoreChart(score.days)}
-        </div>
-        <div class="card">
-          <div class="card-head"><div><div class="card-title">Screen time harian</div><div class="card-sub">Target ${score.target} menit/hari</div></div></div>
-          ${screenChart(score.days, score.target)}
-        </div>
+      <div class="card" style="margin-top:18px">
+        <div class="card-head"><div><div class="card-title">Screen time harian</div><div class="card-sub">Target ${score.target} menit/hari</div></div></div>
+        ${screenChart(score.days, score.target)}
       </div>
       <div class="grid-2-1" style="margin-top:18px">
         <div class="card">
@@ -511,15 +505,9 @@ export async function monitoring(root, ctx) {
         `<button class="btn" onclick="window.print()">🖨️ Cetak</button>`
       ) +
       patientBanner(ctx.boot.child) +
-      `<div class="grid-2" style="margin-top:18px">
-        <div class="card">
-          <div class="card-head"><div><div class="card-title">Balance score</div><div class="card-sub">Rata-rata ${score.overall ?? '—'}/100</div></div>${statusBadge(score.label)}</div>
-          ${scoreChart(days)}
-        </div>
-        <div class="card">
-          <div class="card-head"><div><div class="card-title">Screen time</div><div class="card-sub">Target ${score.target} menit/hari</div></div></div>
-          ${screenChart(days, score.target)}
-        </div>
+      `<div class="card" style="margin-top:18px">
+        <div class="card-head"><div><div class="card-title">Screen time</div><div class="card-sub">Target ${score.target} menit/hari</div></div></div>
+        ${screenChart(days, score.target)}
       </div>
       ${alertsCard(score.alerts).replace('class="card"', 'class="card" style="margin-top:18px"')}
       <div class="card" style="margin-top:18px">
