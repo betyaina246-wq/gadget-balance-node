@@ -18,19 +18,6 @@ import * as teamViews from './views/team.js';
 
 const app = document.getElementById('app');
 
-let demoAccounts = null;
-
-async function loadDemoAccounts() {
-  if (demoAccounts) return demoAccounts;
-  try {
-    const data = await api.get('/api/demo-accounts');
-    demoAccounts = Array.isArray(data.accounts) ? data.accounts : [];
-  } catch {
-    demoAccounts = [];
-  }
-  return demoAccounts;
-}
-
 const VIEWS = {
   admin: {
     dashboard: adminViews.dashboard,
@@ -157,14 +144,6 @@ function renderLogin() {
           <div class="auth-secure">🔒 Sesi menggunakan cookie HttpOnly · HTTPS aktif</div>
         </form>
 
-        <details class="auth-demo">
-          <summary>Akun demo — klik untuk mengisi formulir</summary>
-          <div class="demo-list" data-demo-list>
-            <p class="hint">Memuat akun demo…</p>
-          </div>
-          <p class="hint">Ini akun yang masih memakai kata sandi awal. Akun hilang dari daftar bila kata sandinya sudah diganti.</p>
-        </details>
-
         <p class="auth-footer">Butuh bantuan? Hubungi Admin — Informatika Medis.</p>
       </section>
     </div>
@@ -181,34 +160,6 @@ function renderLogin() {
     const showing = passwordInput.type === 'text';
     passwordInput.type = showing ? 'password' : 'text';
     button.textContent = showing ? 'Lihat' : 'Sembunyikan';
-  });
-
-  const demoList = app.querySelector('[data-demo-list]');
-  loadDemoAccounts().then((accounts) => {
-    if (!demoList.isConnected) return;
-    if (!accounts.length) {
-      demoList.innerHTML =
-        '<p class="hint">Akun demo tidak tersedia karena kata sandi awal sudah diganti. Masuk dengan akun yang diberikan Admin.</p>';
-      return;
-    }
-    demoList.innerHTML = accounts
-      .map((acc) => {
-        const meta = ROLE_META[acc.role] || { icon: '•', label: acc.role };
-        return `<button type="button" class="demo-item" data-username="${escapeHtml(acc.username)}" data-password="${escapeHtml(acc.password)}">
-          <span class="demo-role">${meta.icon} ${escapeHtml(meta.label)}</span>
-          <span class="demo-user">@${escapeHtml(acc.username)}</span>
-          <span class="demo-pass">${escapeHtml(acc.password)}</span>
-        </button>`;
-      })
-      .join('');
-    demoList.querySelectorAll('[data-username]').forEach((button) => {
-      button.addEventListener('click', () => {
-        usernameInput.value = button.dataset.username;
-        passwordInput.value = button.dataset.password;
-        errorBox.hidden = true;
-        submit.focus();
-      });
-    });
   });
 
   form.addEventListener('submit', async (event) => {

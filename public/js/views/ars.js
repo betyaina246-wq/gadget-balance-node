@@ -87,13 +87,6 @@ export async function dashboard(root) {
               }).join('')}
             </div>
           </div>
-          <div class="card">
-            <div class="card-head"><div><div class="card-title">Alur dokumen</div></div></div>
-            <p class="small" style="color:var(--ink-500);line-height:1.7">
-              Draft → Final → Diarsipkan. Pastikan surat persetujuan pasien bertanda tangan sebelum tindakan,
-              dan POA diperbarui bila wali pasien berubah.
-            </p>
-          </div>
         </div>
       </div>`;
   } catch (error) {
