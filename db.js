@@ -368,7 +368,7 @@ function seed() {
       );
     });
 
-    // Asesmen keperawatan (Baseline, Implementasi 1, Implementasi 2 terisi; Evaluasi Akhir kosong)
+    // Asesmen keperawatan (SGD 1 & 2, Implementasi 1, Implementasi 2 terisi; Evaluasi Akhir kosong)
     const assessmentStmt = db.prepare(
       `INSERT INTO assessments (child_id, phase, data, summary, updated_at) VALUES (?, ?, ?, ?, ?)`
     );
@@ -396,7 +396,7 @@ function seed() {
         notes:
           'Kesimpulan: pola asuh dan kebiasaan screen time berlebih. Belum ada tanda gangguan tumbuh kembang berat.',
       }),
-      'Baseline: screen time 4-5 jam/hari, tidur 8 jam, tantrum 3-4x/hari.',
+      'SGD 1 & 2: screen time 4-5 jam/hari, tidur 8 jam, tantrum 3-4x/hari.',
       tsDaysAgo(12, 10, 30)
     );
 
@@ -424,15 +424,15 @@ function seed() {
       JSON.stringify({
         date: dateDaysAgo(5),
         nurse: 'Ns. Dina Kartika',
-        methods: ['Kontrak reward', 'Libatkan seluruh pengasuh', 'Pijat lembut sebelum tidur'],
+        methods: ['Libatkan seluruh pengasuh', 'Modifikasi jadwal', 'Respons pasien', 'Cek indikator keberhasilan'],
         detail:
           'Membuat papan reward bintang untuk hari tanpa tantrum. Nenek diberikan penjelasan ulang dan ikut menandatangani kontrak keluarga. Rutinitas malam ditambah pijat lembut 10 menit.',
         response:
           'Screen time turun menjadi 2-3 jam/hari. Tantrum menurun menjadi 1x/hari. Tidur mulai pukul 21.30.',
         obstacle: 'Akhir pekan screen time kembali meningkat karena acara keluarga.',
-        plan: 'Evaluasi akhir setelah 2 minggu, bandingkan dengan baseline.',
+        plan: 'Evaluasi akhir setelah 2 minggu, bandingkan dengan SGD 1 & 2.',
       }),
-      'Implementasi 2: kontrak reward, kolaborasi pengasuh, rutinitas malam.',
+      'Implementasi 2: libatkan pengasuh, modifikasi jadwal, cek indikator keberhasilan.',
       tsDaysAgo(5, 9, 45)
     );
 

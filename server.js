@@ -1087,7 +1087,7 @@ add('GET', '/api/team', () => {
     .all(child.id);
 
   const ASSESSMENT_LABELS = {
-    baseline: 'Baseline',
+    baseline: 'SGD 1 & 2',
     impl1: 'Implementasi 1',
     impl2: 'Implementasi 2',
     final: 'Evaluasi Akhir',

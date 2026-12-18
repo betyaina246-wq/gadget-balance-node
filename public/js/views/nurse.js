@@ -28,7 +28,7 @@ import { screenChart } from '../charts.js';
 const PHASES = [
   {
     key: 'baseline',
-    label: 'Baseline',
+    label: 'SGD 1 & 2',
     sub: 'Pengkajian awal',
     fields: [
       { name: 'date', label: 'Tanggal pengkajian', type: 'date', required: true },
@@ -40,7 +40,7 @@ const PHASES = [
       { name: 'behavior', label: 'Perilaku & emosi', type: 'textarea', rows: 3, full: true },
       { name: 'activity', label: 'Aktivitas fisik & bermain', type: 'textarea', rows: 3, full: true },
       { name: 'family', label: 'Pola asuh & lingkungan keluarga', type: 'textarea', rows: 3, full: true },
-      { name: 'notes', label: 'Kesimpulan baseline', type: 'textarea', rows: 3, full: true },
+      { name: 'notes', label: 'Kesimpulan SGD 1 & 2', type: 'textarea', rows: 3, full: true },
     ],
   },
   {
@@ -60,7 +60,6 @@ const PHASES = [
           'Sleep hygiene',
           'Pembatasan bertahap',
           'Aktivitas pengganti',
-          'Kontrak reward',
           'Kolaborasi pengasuh',
         ],
       },
@@ -83,12 +82,11 @@ const PHASES = [
         type: 'checkbox-group',
         full: true,
         options: [
-          'Kontrak reward',
           'Libatkan seluruh pengasuh',
           'Modifikasi jadwal',
-          'Pijat / relaksasi',
-          'Kolaborasi farmasi',
           'Rujukan bila perlu',
+          'Respons pasien',
+          'Cek indikator keberhasilan',
         ],
       },
       { name: 'detail', label: 'Uraian tindakan', type: 'textarea', rows: 4, full: true },
@@ -155,7 +153,7 @@ export async function dashboard(root, ctx) {
       ) +
       patientBanner(ctx.boot.child) +
       `<div class="stat-grid" style="margin-top:18px">
-        ${statCard({ icon: '📝', label: 'Asesmen terisi', value: `${filled}/4`, hint: 'Baseline → Evaluasi akhir', tone: 'amber' })}
+        ${statCard({ icon: '📝', label: 'Asesmen terisi', value: `${filled}/4`, hint: 'SGD 1 & 2 → Evaluasi akhir', tone: 'amber' })}
         ${statCard({ icon: '🧭', label: 'Rencana berjalan', value: activePlans, hint: `${plans.length} total rencana`, tone: 'sky' })}
         ${statCard({ icon: '📱', label: 'Rata-rata screen time', value: avgScreen ? fmtDuration(avgScreen) : '—', hint: '7 hari terakhir', tone: 'rose' })}
         ${statCard({ icon: '🌙', label: 'Rata-rata tidur', value: avgSleep ? fmtHours(avgSleep) : '—', hint: '7 hari terakhir' })}
@@ -169,7 +167,7 @@ export async function dashboard(root, ctx) {
         ${screenChart(score.days, score.target)}
       </div>
       <div class="card" style="margin-top:18px">
-        <div class="card-head"><div><div class="card-title">Progres asesmen keperawatan</div><div class="card-sub">Baseline, implementasi 1 & 2, evaluasi akhir</div></div></div>
+        <div class="card-head"><div><div class="card-title">Progres asesmen keperawatan</div><div class="card-sub">SGD 1 & 2, implementasi 1 & 2, evaluasi akhir</div></div></div>
         <div class="stepper vertical" style="margin-bottom:0">
           ${PHASES.map((phase, index) => {
             const done = isFilled(assessments[phase.key]?.data);
@@ -235,7 +233,7 @@ function comparisonTable(score) {
 
   return `<div class="table-wrap">
     <table class="data">
-      <thead><tr><th>Indikator</th><th>Baseline (awal)</th><th>Terkini</th><th>Perubahan</th></tr></thead>
+      <thead><tr><th>Indikator</th><th>SGD 1 & 2 (awal)</th><th>Terkini</th><th>Perubahan</th></tr></thead>
       <tbody>${rows
         .map((row) => {
           const delta = row.before != null && row.after != null ? row.after - row.before : null;
@@ -288,7 +286,7 @@ async function drawAssessment(root, ctx) {
   root.innerHTML =
     pageHead(
       'Asesmen & Evaluasi Keperawatan',
-      'Dokumentasikan baseline, implementasi, dan evaluasi akhir asuhan.',
+      'Dokumentasikan SGD 1 & 2, implementasi, dan evaluasi akhir asuhan.',
       `<span class="badge blue">${PHASES.filter((p) => isFilled(assessments[p.key]?.data)).length}/4 tahap terisi</span>`
     ) +
     `<div class="stepper">
@@ -302,7 +300,7 @@ async function drawAssessment(root, ctx) {
       }).join('')}
     </div>
     ${phase.key === 'final' ? `<div class="card" style="margin-bottom:18px">
-      <div class="card-head"><div><div class="card-title">Perbandingan Baseline vs Terkini</div><div class="card-sub">Data otomatis dari catatan harian</div></div></div>
+      <div class="card-head"><div><div class="card-title">Perbandingan SGD 1 & 2 vs Terkini</div><div class="card-sub">Data otomatis dari catatan harian</div></div></div>
       ${comparisonTable(score)}
     </div>` : ''}
     <div class="card">
@@ -342,7 +340,7 @@ async function drawAssessment(root, ctx) {
     }
 
     const summaryMap = {
-      baseline: `Baseline: ${values.screen_history?.slice(0, 80) || 'pengkajian awal'}`,
+      baseline: `SGD 1 & 2: ${values.screen_history?.slice(0, 80) || 'pengkajian awal'}`,
       impl1: `Implementasi 1: ${(values.methods || []).join(', ') || 'intervensi tahap 1'}`,
       impl2: `Implementasi 2: ${(values.methods || []).join(', ') || 'intervensi tahap 2'}`,
       final: `Evaluasi akhir: ${values.conclusion?.slice(0, 100) || 'evaluasi'}`,
