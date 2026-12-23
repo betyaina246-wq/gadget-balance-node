@@ -1,19 +1,8 @@
 import { api } from '../api.js';
-import {
-  ROLE_META,
-  escapeHtml,
-  fmtDate,
-  fmtDateTime,
-  relativeTime,
-  roleBadge,
-  statusBadge,
-  toast,
-  openForm,
-  confirmDialog,
-} from '../ui.js';
+import { escapeHtml, relativeTime, roleBadge, statusBadge } from '../ui.js';
 import { loadingHtml, errorHtml, pageHead, scoreCard, alertsCard, patientBanner } from './shared.js';
 
-export async function team(root, ctx) {
+export async function team(root) {
   root.innerHTML = loadingHtml();
   try {
     const [team, score] = await Promise.all([api.get('/api/team'), api.get('/api/score?days=14')]);
@@ -21,13 +10,9 @@ export async function team(root, ctx) {
     root.innerHTML =
       pageHead(
         'Ringkasan Tim Interprofesional',
-        'Kolaborasi Perawat, Farmasi, ARS, Admin, dan Orang Tua dalam satu pandangan.',
-        `<button class="btn primary" data-add-note>+ Tambah Catatan</button>`
+        'Kolaborasi Perawat, Farmasi, ARS, Admin, dan Orang Tua dalam satu pandangan.'
       ) +
-      patientBanner(
-        team.child,
-        `<span class="badge gray">${team.counts.notes} catatan interprofesi</span>`
-      ) +
+      patientBanner(team.child) +
       `<div class="grid-2" style="margin-top:18px">
         ${scoreCard(score, { subtitle: 'Dihitung dari data yang diisi seluruh tim' })}
         ${alertsCard(score.alerts)}
@@ -69,71 +54,7 @@ export async function team(root, ctx) {
             </div>
           </div>
         </div>
-      </div>
-      <div class="card" style="margin-top:18px">
-        <div class="card-head">
-          <div><div class="card-title">Catatan interprofesi</div><div class="card-sub">Komunikasi SBAR ringkas antar profesi</div></div>
-          <button class="btn sm primary" data-add-note>+ Tambah Catatan</button>
-        </div>
-        <div class="stack" style="gap:10px">
-          ${
-            team.notes.length
-              ? team.notes
-                  .map(
-                    (note) => `<div class="note-item">
-                      <div class="note-head">
-                        <div class="row" style="gap:8px">${roleBadge(note.role)}<strong class="small">${escapeHtml(note.author || ROLE_META[note.role]?.label || '')}</strong></div>
-                        <div class="row" style="gap:10px">
-                          <span class="note-time">${fmtDateTime(note.created_at)}</span>
-                          <button class="btn sm ghost" data-del-note="${note.id}" title="Hapus catatan">✕</button>
-                        </div>
-                      </div>
-                      <div class="note-text">${escapeHtml(note.content)}</div>
-                    </div>`
-                  )
-                  .join('')
-              : `<div class="empty"><div class="empty-ico">🤝</div>Belum ada catatan interprofesi.</div>`
-          }
-        </div>
       </div>`;
-
-    const openNoteForm = () => {
-      const meta = ROLE_META[ctx.role];
-      openForm({
-        title: 'Tambah Catatan Interprofesi',
-        subtitle: 'Tuliskan kondisi, analisis, dan rencana secara ringkas (SBAR).',
-        fields: [
-          { name: 'author', label: 'Nama penulis', required: true },
-          { name: 'content', label: 'Isi catatan', type: 'textarea', rows: 6, required: true, placeholder: 'S: …\nB: …\nA: …\nP: …' },
-        ],
-        values: { author: meta?.full || meta?.label || '', content: '' },
-        submitLabel: 'Kirim Catatan',
-        onSubmit: async (values) => {
-          await api.post('/api/notes', { ...values, role: ctx.role });
-          toast('Catatan interprofesi dikirim.');
-          await team(root, ctx);
-        },
-      });
-    };
-
-    root.querySelectorAll('[data-add-note]').forEach((btn) => btn.addEventListener('click', openNoteForm));
-
-    root.querySelectorAll('[data-del-note]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const ok = await confirmDialog({
-          title: 'Hapus catatan',
-          message: 'Hapus catatan interprofesi ini?',
-        });
-        if (!ok) return;
-        try {
-          await api.del(`/api/notes/${btn.dataset.delNote}`);
-          toast('Catatan dihapus.');
-          await team(root, ctx);
-        } catch (error) {
-          toast(error.message, 'error');
-        }
-      });
-    });
   } catch (error) {
     root.innerHTML = errorHtml(error);
   }

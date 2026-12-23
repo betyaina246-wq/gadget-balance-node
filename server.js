@@ -254,7 +254,7 @@ function canAccess(user, method, pathname) {
   }
   if (pathname.startsWith('/api/materials')) return read || role === 'pharmacy';
   if (pathname.startsWith('/api/ars-documents')) return read || role === 'ars';
-  if (pathname.startsWith('/api/notes') || pathname.startsWith('/api/team')) return TEAM_ROLES.includes(role);
+  if (pathname.startsWith('/api/team')) return TEAM_ROLES.includes(role);
   return false;
 }
 
@@ -344,7 +344,6 @@ const FIELDS = {
     'file_mime',
     'file_size',
   ],
-  notes: ['child_id', 'role', 'author', 'content'],
 };
 
 const HAS_UPDATED_AT = new Set(['materials', 'ars_documents']);
@@ -1044,38 +1043,9 @@ add('GET', '/api/score', (ctx) => {
   return computeScore({ days, target: child.target_screen_min || 60, gadget, sleep, mood });
 });
 
-/* notes */
-add('GET', '/api/notes', () =>
-  db.prepare('SELECT * FROM notes WHERE child_id = ? ORDER BY id DESC LIMIT 50').all(firstChild().id)
-);
-
-add('POST', '/api/notes', (ctx) => {
-  return (async () => {
-    const body = await readJson(ctx.req);
-    if (!body.content) throw Object.assign(new Error('Isi catatan wajib diisi.'), { status: 400 });
-    const row = insertRow('notes', {
-      child_id: firstChild().id,
-      role: ROLES.includes(body.role) ? body.role : ctx.role,
-      author: body.author || ctx.actor,
-      content: body.content,
-    });
-    audit(ctx, 'Tambah', 'notes', row.id, 'Catatan interprofesi');
-    return row;
-  })();
-});
-
-add('DELETE', '/api/notes/:id', (ctx) => {
-  const row = getRow('notes', ctx.params.id);
-  if (!row) throw Object.assign(new Error('Catatan tidak ditemukan.'), { status: 404 });
-  deleteRow('notes', ctx.params.id);
-  audit(ctx, 'Hapus', 'notes', ctx.params.id, 'Catatan interprofesi');
-  return { ok: true };
-});
-
 /* team summary */
 add('GET', '/api/team', () => {
   const child = firstChild();
-  const notes = db.prepare('SELECT * FROM notes WHERE child_id = ? ORDER BY id DESC LIMIT 20').all(child.id);
   const gadget = db.prepare('SELECT * FROM gadget_logs WHERE child_id = ? ORDER BY id DESC LIMIT 10').all(child.id);
   const sleep = db.prepare('SELECT * FROM sleep_logs WHERE child_id = ? ORDER BY id DESC LIMIT 10').all(child.id);
   const mood = db.prepare('SELECT * FROM mood_logs WHERE child_id = ? ORDER BY id DESC LIMIT 10').all(child.id);
@@ -1097,7 +1067,6 @@ add('GET', '/api/team', () => {
     ...gadget.map((r) => ({ role: 'parent', type: 'Catatan gadget', title: `${r.duration_min} menit · ${r.device || '-'}`, detail: r.activity || r.notes || '', ts: r.created_at })),
     ...sleep.map((r) => ({ role: 'parent', type: 'Catatan tidur', title: `${(r.duration_min / 60).toFixed(1)} jam`, detail: `${r.bedtime || '-'} – ${r.wake_time || '-'}`, ts: r.created_at })),
     ...mood.map((r) => ({ role: 'parent', type: 'Catatan mood', title: r.mood || '-', detail: r.condition_notes || '', ts: r.created_at })),
-    ...notes.map((r) => ({ role: r.role, type: 'Catatan interprofesi', title: r.author || r.role, detail: r.content, ts: r.created_at })),
     ...materials.map((r) => ({ role: 'pharmacy', type: 'Materi edukasi', title: r.title, detail: `${r.status} · ${r.category || ''}`, ts: r.updated_at || r.created_at })),
     ...documents.map((r) => ({ role: 'ars', type: r.type, title: r.title, detail: `${r.status} · ${r.doc_date || ''}`, ts: r.updated_at || r.created_at })),
     ...carePlans.map((r) => ({ role: 'nurse', type: 'Rencana asuhan', title: r.title, detail: `${r.status}${r.pic ? ` · ${r.pic}` : ''}`, ts: r.created_at })),
@@ -1109,11 +1078,9 @@ add('GET', '/api/team', () => {
 
   return {
     child,
-    notes,
     timeline,
     carePlans,
     counts: {
-      notes: notes.length,
       logs: gadget.length + sleep.length + mood.length,
       materials: materials.length,
       documents: documents.length,

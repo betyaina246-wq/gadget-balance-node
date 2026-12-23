@@ -664,39 +664,6 @@ function seed() {
       ]
     );
 
-    // Catatan interprofesi
-    const noteStmt = db.prepare(
-      `INSERT INTO notes (child_id, role, author, content, created_at) VALUES (?, ?, ?, ?, ?)`
-    );
-    noteStmt.run(
-      childId,
-      'nurse',
-      'Ns. Dina Kartika',
-      'S: Ibu mengeluh Anak G tantrum saat gadget diambil. O: Screen time 4-5 jam/hari, tidur 8 jam. A: Kebiasaan screen time berlebih. P: Edukasi, sleep hygiene, pembatasan bertahap.',
-      tsDaysAgo(12, 11, 0)
-    );
-    noteStmt.run(
-      childId,
-      'pharmacy',
-      'Apt. Rani Fadilah',
-      'Edukasi kepada orang tua: tidak memberikan melatonin atau sedatif tanpa resep dokter. Fokus pada perbaikan rutinitas tidur dan suplementasi hanya bila ada indikasi.',
-      tsDaysAgo(11, 9, 30)
-    );
-    noteStmt.run(
-      childId,
-      'ars',
-      'Bagas Wicaksono, S.KM',
-      'Surat persetujuan pasien sudah lengkap dan diarsipkan. Menunggu kelengkapan POA sebelum klaim kunjungan berikutnya.',
-      tsDaysAgo(6, 14, 15)
-    );
-    noteStmt.run(
-      childId,
-      'nurse',
-      'Ns. Dina Kartika',
-      'Evaluasi minggu pertama: screen time turun menjadi 2-3 jam/hari, tantrum 1x/hari, tidur pukul 21.30. Lanjutkan kontrak reward dan evaluasi akhir.',
-      tsDaysAgo(2, 10, 0)
-    );
-
     // Audit log contoh
     const auditStmt = db.prepare(
       `INSERT INTO audit_log (role, actor, action, entity, entity_id, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`

@@ -39,8 +39,7 @@ Aplikasi berjalan di komputer lokal dengan **autentikasi akun** dan **HTTPS**. S
 - Unggah/unduh berkas, filter berdasarkan jenis dan status, pencarian.
 
 ### 🤝 Ringkasan Tim (Admin, Perawat, Farmasi, ARS)
-- Kontribusi tiap profesi, linimasa kolaborasi, ringkasan rencana asuhan.
-- Catatan interprofesi (SBAR ringkas) yang bisa ditambah dan dihapus setiap role yang memiliki menu ini.
+- Linimasa kolaborasi dan ringkasan rencana asuhan.
 
 ---
 
@@ -142,7 +141,7 @@ Data awal berisi 1 pasien: **Anak G** (4 tahun), 14 hari catatan harian, 3 asesm
   | Asesmen & rencana asuhan (ubah) | — | — | ✅ | — | — |
   | Materi edukasi (ubah) | — | — | — | ✅ | — |
   | Dokumen ARS (ubah) | — | — | — | — | ✅ |
-  | Ringkasan Tim & catatan interprofesi | ✅ | — | ✅ | ✅ | ✅ |
+  | Ringkasan Tim | ✅ | — | ✅ | ✅ | ✅ |
   | Melihat data (read-only) | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 - **Audit log** mencatat pelaku berdasarkan akun yang sedang masuk (bukan header dari browser).
@@ -275,7 +274,6 @@ Catatan hosting:
 | GET | `/api/files/material/:id` · `/api/files/document/:id` | Unduh berkas |
 | GET | `/api/score?days=14` | Balance score, tren, alert, perbandingan |
 | GET | `/api/team` | Ringkasan kolaborasi tim |
-| GET/POST/DELETE | `/api/notes` · `/api/notes/:id` | Catatan interprofesi |
 | GET | `/api/audit` | Jejak audit perubahan data |
 
 Seluruh endpoint selain `/api/login` dan `/api/demo-accounts` memerlukan cookie sesi. Endpoint yang tidak sesuai role mengembalikan `403`.

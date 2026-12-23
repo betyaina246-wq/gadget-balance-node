@@ -2148,34 +2148,6 @@ td.actions .btn {
   margin-top: 2px;
 }
 
-/* --------------------------------- notes ---------------------------------- */
-
-.note-item {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 13px 15px;
-  background: var(--surface);
-}
-
-.note-item .note-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-
-.note-item .note-text {
-  font-size: 13px;
-  color: var(--ink-700);
-  white-space: pre-line;
-}
-
-.note-item .note-time {
-  font-size: 11px;
-  color: var(--ink-400);
-}
-
 /* --------------------------------- empty ---------------------------------- */
 
 .empty {
