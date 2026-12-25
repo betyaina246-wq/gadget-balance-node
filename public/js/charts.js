@@ -149,7 +149,7 @@ export function screenChart(days, target = 60, { height = 200 } = {}) {
     <text x="${width - pad.r}" y="${targetY - 6}" font-size="9.5" fill="#d97706" text-anchor="end">Target ${target}</text>`;
 
   return `<div class="chart-wrap chart-scroll" data-chart-scroll>
-    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Tren screen time" style="min-width:${Math.max(640,width)}px">
+    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Tren screen time" style="width:${width}px;min-width:${width}px;height:${height}px">
       ${grid}
       ${bars}
       ${targetLine}

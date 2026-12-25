@@ -30,7 +30,7 @@ const PHASES = [
     sub: 'Pengkajian awal',
     fields: [
       { name: 'date', label: 'Tanggal pengkajian', type: 'date', required: true },
-      { name: 'nurse', label: 'Perawat pengkaji', placeholder: 'Ns. ÔÇª' },
+      { name: 'nurse', label: 'Perawat pengkaji', placeholder: 'Ns. …' },
       { name: 'complaint', label: 'Keluhan utama', type: 'textarea', rows: 3, full: true },
       { name: 'screen_history', label: 'Riwayat penggunaan gadget', type: 'textarea', rows: 3, full: true },
       { name: 'sleep_pattern', label: 'Pola tidur', type: 'textarea', rows: 3, full: true },
@@ -120,31 +120,33 @@ export async function dashboard(root, ctx) {
   root.innerHTML = loadingHtml();
   try {
     const [score, plans, assessments] = await Promise.all([
-      api.get('/api/score?days=14'),
+      api.get('/api/score?days=30'),
       api.get('/api/care-plans'),
       api.get('/api/assessments'),
     ]);
 
-    const filled = PHASES.filter((phase) => isFilled(assessments[phase.key]?.data)).length;
-    const activePlans = plans.filter((p) => p.status === 'Berjalan').length;
-    const week = score.days.slice(-7);
-    const avgScreen = Math.round(week.reduce((s, d) => s + (d.screenMin || 0), 0) / week.filter((d) => d.screenMin != null).length || 0) || null;
-    const avgSleep = Math.round(week.reduce((s, d) => s + (d.sleepMin || 0), 0) / week.filter((d) => d.sleepMin != null).length || 0) || null;
+    const days = score.days;
     let selectedDate = null;
 
     function render() {
-      const selectedDay = selectedDate ? score.days.find((d) => d.date === selectedDate) || null : null;
+      const selectedDay = selectedDate ? days.find((d) => d.date === selectedDate) || null : null;
+      const filled = PHASES.filter((phase) => isFilled(assessments[phase.key]?.data)).length;
+      const activePlans = plans.filter((p) => p.status === 'Berjalan').length;
+      const week = days.slice(-7);
+      const avgScreen = Math.round(week.reduce((s, d) => s + (d.screenMin || 0), 0) / week.filter((d) => d.screenMin != null).length || 0) || null;
+      const avgSleep = Math.round(week.reduce((s, d) => s + (d.sleepMin || 0), 0) / week.filter((d) => d.sleepMin != null).length || 0) || null;
+
       root.innerHTML =
         pageHead(
           'Dashboard Perawat',
           'Pantau keseimbangan harian, asesmen, dan rencana asuhan anak.',
-          `<a class="btn" href="#/nurse/monitoring">📋 Monitoring Harian</a>
-         <a class="btn primary" href="#/nurse/assessment">🩺 Lanjut Asesmen</a>`
+          `<a class="btn" href="#/nurse/monitoring">📈 Monitoring Harian</a>
+           <a class="btn primary" href="#/nurse/assessment">📝 Lanjut Asesmen</a>`
         ) +
         patientBanner(ctx.boot.child) +
         `<div class="stat-grid" style="margin-top:18px">
-          ${statCard({ icon: '🩺', label: 'Asesmen terisi', value: `${filled}/4`, hint: 'SGD 1 & 2 – Evaluasi akhir', tone: 'amber' })}
-          ${statCard({ icon: '📋', label: 'Rencana berjalan', value: activePlans, hint: `${plans.length} total rencana`, tone: 'sky' })}
+          ${statCard({ icon: '📝', label: 'Asesmen terisi', value: `${filled}/4`, hint: 'SGD 1 & 2 → Evaluasi akhir', tone: 'amber' })}
+          ${statCard({ icon: '🧭', label: 'Rencana berjalan', value: activePlans, hint: `${plans.length} total rencana`, tone: 'sky' })}
           ${statCard({ icon: '📱', label: 'Rata-rata screen time', value: avgScreen ? fmtDuration(avgScreen) : '—', hint: '7 hari terakhir', tone: 'rose' })}
           ${statCard({ icon: '🌙', label: 'Rata-rata tidur', value: avgSleep ? fmtHours(avgSleep) : '—', hint: '7 hari terakhir' })}
         </div>
@@ -152,13 +154,8 @@ export async function dashboard(root, ctx) {
           ${scoreCard(score, { subtitle: 'Dari catatan harian orang tua', selectedDay })}
         </div>
         <div class="card" style="margin-top:18px">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Screen time harian</div>
-              <div class="card-sub">Geser grafik untuk melihat hari sebelumnya. Klik batang untuk melihat detail hari itu.</div>
-            </div>
-          </div>
-          ${screenChart(score.days, score.target)}
+          <div class="card-head"><div><div class="card-title">Screen time harian</div><div class="card-sub">Target ${score.target} menit/hari. Geser grafik untuk melihat hari sebelumnya, klik batang untuk detail.</div></div></div>
+          ${screenChart(days, score.target)}
         </div>
         <div class="card" style="margin-top:18px">
           <div class="card-head"><div><div class="card-title">Progres asesmen keperawatan</div><div class="card-sub">SGD 1 & 2, implementasi 1 & 2, evaluasi akhir</div></div></div>
@@ -177,13 +174,19 @@ export async function dashboard(root, ctx) {
           <div class="card-head"><div><div class="card-title">Rencana asuhan</div><div class="card-sub">${activePlans} berjalan dari ${plans.length} rencana</div></div></div>
           <div class="table-wrap">
             <table class="data">
-              <thead><tr><th>Diagnosis / masalah</th><th>Intervensi</th><th>Target</th><th>Status</th></tr></thead>
-              <tbody>${plans.length ? plans.slice(0, 6).map((p) => `<tr>
-                <td><strong>${escapeHtml(p.diagnosis)}</strong></td>
-                <td class="small muted">${escapeHtml(p.intervention)}</td>
-                <td class="small">${escapeHtml(p.target || '—')}</td>
-                <td>${statusBadge(p.status)}</td>
-              </tr>`).join('') : '<tr><td colspan="4"><div class="empty">Belum ada rencana asuhan.</div></td></tr>'}</tbody>
+              <thead><tr><th>Rencana asuhan</th><th>PIC</th><th>Status</th></tr></thead>
+              <tbody>
+                ${
+                  plans.length
+                    ? plans
+                        .slice(0, 5)
+                        .map(
+                          (p) => `<tr><td class="cell-title">${escapeHtml(p.title)}</td><td>${escapeHtml(p.pic || '—')}</td><td>${statusBadge(p.status)}</td></tr>`
+                        )
+                        .join('')
+                    : `<tr><td colspan="3"><div class="empty">Belum ada rencana asuhan.</div></td></tr>`
+                }
+              </tbody>
             </table>
           </div>
         </div>`;
@@ -192,7 +195,10 @@ export async function dashboard(root, ctx) {
 
     function bindChart() {
       const scroll = root.querySelector('[data-chart-scroll]');
-      if (scroll && !scroll.dataset.ready) { scroll.scrollLeft = scroll.scrollWidth; scroll.dataset.ready = '1'; }
+      if (scroll && !scroll.dataset.ready) {
+        scroll.scrollLeft = scroll.scrollWidth;
+        scroll.dataset.ready = '1';
+      }
       root.querySelectorAll('[data-day]').forEach((el) => {
         try {
           const d = JSON.parse(decodeURIComponent(el.getAttribute('data-day')));
@@ -201,22 +207,168 @@ export async function dashboard(root, ctx) {
         el.addEventListener('click', () => {
           try {
             const d = JSON.parse(decodeURIComponent(el.getAttribute('data-day')));
-            const next = d.date === selectedDate ? null : d.date;
             const scrollLeft = root.querySelector('[data-chart-scroll]')?.scrollLeft;
-            selectedDate = next;
+            selectedDate = d.date === selectedDate ? null : d.date;
             render();
             const s = root.querySelector('[data-chart-scroll]');
-            if (s && scrollLeft != null) { s.scrollLeft = scrollLeft; s.dataset.ready = '1'; }
+            if (s && scrollLeft != null) {
+              s.scrollLeft = scrollLeft;
+              s.dataset.ready = '1';
+            }
           } catch {}
         });
       });
-      root.querySelector('[data-score-reset]')?.addEventListener('click', () => { selectedDate = null; render(); });
+      root.querySelector('[data-score-reset]')?.addEventListener('click', () => {
+        selectedDate = null;
+        render();
+      });
     }
 
     render();
   } catch (error) {
     root.innerHTML = errorHtml(error);
   }
+}
+
+/* -------------------------------- assessment ------------------------------ */
+
+function comparisonTable(score) {
+  const { baseline, latest } = score.comparison;
+  const rows = [
+    { label: 'Screen time (menit)', before: baseline.screen, after: latest.screen, format: (v) => (v == null ? '—' : fmtDuration(v)), lowerBetter: true },
+    { label: 'Durasi tidur', before: baseline.sleep, after: latest.sleep, format: (v) => (v == null ? '—' : fmtHours(v)), lowerBetter: false },
+    { label: 'Aktivitas fisik (menit)', before: baseline.activity, after: latest.activity, format: (v) => (v == null ? '—' : fmtDuration(v)), lowerBetter: false },
+    { label: 'Balance score', before: baseline.score, after: latest.score, format: (v) => (v == null ? '—' : `${v}/100`), lowerBetter: false },
+  ];
+
+  return `<div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Indikator</th><th>SGD 1 & 2 (awal)</th><th>Terkini</th><th>Perubahan</th></tr></thead>
+      <tbody>${rows
+        .map((row) => {
+          const delta = row.before != null && row.after != null ? row.after - row.before : null;
+          const good = delta == null ? null : row.lowerBetter ? delta < 0 : delta > 0;
+          const tone = delta == null ? 'gray' : delta === 0 ? 'gray' : good ? 'green' : 'red';
+          const sign = delta == null ? '' : delta > 0 ? '+' : '';
+          return `<tr>
+            <td class="cell-title">${row.label}</td>
+            <td>${row.format(row.before)}</td>
+            <td>${row.format(row.after)}</td>
+            <td><span class="badge ${tone}">${delta == null ? '—' : `${sign}${Math.round(delta)}`}</span></td>
+          </tr>`;
+        })
+        .join('')}</tbody>
+    </table>
+  </div>
+  <p class="small muted" style="margin-top:8px">Perbandingan dihitung dari paruh awal dan paruh akhir periode 14 hari terakhir.</p>`;
+}
+
+function fieldMarkup(field, value) {
+  const full = field.full || ['textarea', 'checkbox-group'].includes(field.type);
+  const id = `af-${field.name}`;
+
+  if (field.type === 'textarea') {
+    return `<div class="field ${full ? 'full' : ''}"><label for="${id}">${escapeHtml(field.label)}</label>
+      <textarea class="textarea" id="${id}" name="${field.name}" rows="${field.rows || 3}">${escapeHtml(value ?? '')}</textarea></div>`;
+  }
+  if (field.type === 'checkbox-group') {
+    const selected = Array.isArray(value) ? value : [];
+    return `<div class="field full"><label>${escapeHtml(field.label)}</label>
+      <div class="check-grid">${field.options
+        .map(
+          (opt) => `<label class="check"><input type="checkbox" name="${field.name}" value="${escapeHtml(opt)}" ${selected.includes(opt) ? 'checked' : ''}/><span>${escapeHtml(opt)}</span></label>`
+        )
+        .join('')}</div></div>`;
+  }
+  if (field.type === 'date') {
+    return `<div class="field ${full ? 'full' : ''}"><label for="${id}">${escapeHtml(field.label)}</label>
+      <input class="input" id="${id}" type="date" name="${field.name}" value="${escapeHtml(value ?? '')}" /></div>`;
+  }
+  return `<div class="field ${full ? 'full' : ''}"><label for="${id}">${escapeHtml(field.label)}</label>
+    <input class="input" id="${id}" type="${field.type || 'text'}" name="${field.name}" value="${escapeHtml(value ?? '')}" placeholder="${escapeHtml(field.placeholder || '')}" /></div>`;
+}
+
+async function drawAssessment(root, ctx) {
+  const [assessments, score] = await Promise.all([api.get('/api/assessments'), api.get('/api/score?days=14')]);
+  const phase = PHASES.find((p) => p.key === activePhase) || PHASES[0];
+  const data = assessments[phase.key]?.data || {};
+
+  root.innerHTML =
+    pageHead(
+      'Asesmen & Evaluasi Keperawatan',
+      'Dokumentasikan SGD 1 & 2, implementasi, dan evaluasi akhir asuhan.',
+      `<span class="badge blue">${PHASES.filter((p) => isFilled(assessments[p.key]?.data)).length}/4 tahap terisi</span>`
+    ) +
+    `<div class="stepper">
+      ${PHASES.map((p, index) => {
+        const filled = isFilled(assessments[p.key]?.data);
+        return `<button class="step ${p.key === phase.key ? 'active' : ''} ${filled ? 'done' : ''}" data-phase="${p.key}">
+          <div class="step-no">${filled ? '✓' : index + 1}</div>
+          <strong>${p.label}</strong>
+          <small>${p.sub}</small>
+        </button>`;
+      }).join('')}
+    </div>
+    ${phase.key === 'final' ? `<div class="card" style="margin-bottom:18px">
+      <div class="card-head"><div><div class="card-title">Perbandingan SGD 1 & 2 vs Terkini</div><div class="card-sub">Data otomatis dari catatan harian</div></div></div>
+      ${comparisonTable(score)}
+    </div>` : ''}
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">${phase.label}</div><div class="card-sub">${phase.sub} · terakhir diperbarui ${assessments[phase.key] ? escapeHtml(relativeTime(assessments[phase.key].updated_at)) : 'belum pernah'}</div></div>
+        ${isFilled(data) ? '<span class="badge green">✓ Sudah diisi</span>' : '<span class="badge amber">Belum diisi</span>'}
+      </div>
+      <form data-assessment class="form-grid">
+        ${phase.fields.map((f) => fieldMarkup(f, data[f.name])).join('')}
+        <div class="field full" style="flex-direction:row;justify-content:flex-end;gap:8px;border-top:1px solid var(--line);padding-top:14px">
+          <button type="button" class="btn" data-reset>Muat ulang data</button>
+          <button type="submit" class="btn primary" data-save>💾 Simpan ${phase.label}</button>
+        </div>
+      </form>
+    </div>`;
+
+  root.querySelectorAll('[data-phase]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activePhase = btn.dataset.phase;
+      drawAssessment(root, ctx);
+    });
+  });
+
+  root.querySelector('[data-reset]').addEventListener('click', () => drawAssessment(root, ctx));
+
+  root.querySelector('[data-assessment]').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = {};
+    for (const field of phase.fields) {
+      if (field.type === 'checkbox-group') {
+        values[field.name] = Array.from(form.querySelectorAll(`[name="${field.name}"]:checked`)).map((i) => i.value);
+      } else {
+        const input = form.querySelector(`[name="${field.name}"]`);
+        values[field.name] = input ? input.value.trim() : '';
+      }
+    }
+
+    const summaryMap = {
+      baseline: `SGD 1 & 2: ${values.screen_history?.slice(0, 80) || 'pengkajian awal'}`,
+      impl1: `Implementasi 1: ${(values.methods || []).join(', ') || 'intervensi tahap 1'}`,
+      impl2: `Implementasi 2: ${(values.methods || []).join(', ') || 'intervensi tahap 2'}`,
+      final: `Evaluasi akhir: ${values.conclusion?.slice(0, 100) || 'evaluasi'}`,
+    };
+
+    const button = form.querySelector('[data-save]');
+    button.disabled = true;
+    button.textContent = 'Menyimpan…';
+    try {
+      await api.put(`/api/assessments/${phase.key}`, { data: values, summary: summaryMap[phase.key] });
+      toast(`${phase.label} berhasil disimpan.`);
+      await drawAssessment(root, ctx);
+    } catch (error) {
+      toast(error.message, 'error');
+      button.disabled = false;
+      button.textContent = `💾 Simpan ${phase.label}`;
+    }
+  });
 }
 
 export async function assessment(root, ctx) {
@@ -245,9 +397,9 @@ async function drawCarePlans(root) {
       `<button class="btn primary" data-add>+ Tambah Rencana</button>`
     ) +
     `<div class="stat-grid">
-      ${statCard({ icon: '­ƒÅâ', label: 'Berjalan', value: counts.Berjalan, hint: 'Intervensi aktif', tone: 'sky' })}
-      ${statCard({ icon: 'Ô£à', label: 'Selesai', value: counts.Selesai, hint: 'Tercapai' })}
-      ${statCard({ icon: '­ƒôØ', label: 'Rencana', value: counts.Rencana, hint: 'Belum dimulai', tone: 'amber' })}
+      ${statCard({ icon: '🏃', label: 'Berjalan', value: counts.Berjalan, hint: 'Intervensi aktif', tone: 'sky' })}
+      ${statCard({ icon: '✅', label: 'Selesai', value: counts.Selesai, hint: 'Tercapai' })}
+      ${statCard({ icon: '📝', label: 'Rencana', value: counts.Rencana, hint: 'Belum dimulai', tone: 'amber' })}
     </div>
     <div class="card">
       <div class="table-wrap"><table class="data">
@@ -258,9 +410,9 @@ async function drawCarePlans(root) {
                 .map(
                   (p) => `<tr>
                     <td style="max-width:420px"><div class="cell-title">${escapeHtml(p.title)}</div><div class="cell-sub">${escapeHtml(p.description || '')}</div></td>
-                    <td>${escapeHtml(p.pic || 'ÔÇö')}</td>
+                    <td>${escapeHtml(p.pic || '—')}</td>
                     <td>${statusBadge(p.status)}</td>
-                    <td class="nowrap small">${p.start_date ? fmtDate(p.start_date) : 'ÔÇö'} ÔåÆ ${p.end_date ? fmtDate(p.end_date) : 'ÔÇö'}</td>
+                    <td class="nowrap small">${p.start_date ? fmtDate(p.start_date) : '—'} → ${p.end_date ? fmtDate(p.end_date) : '—'}</td>
                     <td class="actions">
                       <button class="btn sm" data-edit="${p.id}">Edit</button>
                       <button class="btn sm danger" data-del="${p.id}">Hapus</button>
@@ -268,7 +420,7 @@ async function drawCarePlans(root) {
                   </tr>`
                 )
                 .join('')
-            : `<tr><td colspan="5"><div class="empty"><div class="empty-ico">­ƒº¡</div>Belum ada rencana asuhan.</div></td></tr>`
+            : `<tr><td colspan="5"><div class="empty"><div class="empty-ico">🧭</div>Belum ada rencana asuhan.</div></td></tr>`
         }</tbody>
       </table></div>
     </div>`;
@@ -278,7 +430,7 @@ async function drawCarePlans(root) {
       title: plan ? 'Edit Rencana Asuhan' : 'Tambah Rencana Asuhan',
       fields: [
         { name: 'title', label: 'Judul rencana', required: true, placeholder: 'Contoh: Sleep hygiene rutin malam' },
-        { name: 'pic', label: 'Penanggung jawab', placeholder: 'Ns. ÔÇª' },
+        { name: 'pic', label: 'Penanggung jawab', placeholder: 'Ns. …' },
         { name: 'status', label: 'Status', type: 'select', options: ['Rencana', 'Berjalan', 'Selesai'] },
         { name: 'start_date', label: 'Tanggal mulai', type: 'date' },
         { name: 'end_date', label: 'Target selesai', type: 'date' },
@@ -335,7 +487,7 @@ export async function careplans(root) {
 export async function monitoring(root, ctx) {
   root.innerHTML = loadingHtml();
   try {
-    const score = await api.get('/api/score?days=14');
+    const score = await api.get('/api/score?days=30');
     const days = score.days;
     let selectedDate = null;
 
@@ -344,37 +496,34 @@ export async function monitoring(root, ctx) {
       const tableRows = days
         .slice()
         .reverse()
-        .map((d) => `<tr data-row-date="${escapeHtml(d.date)}" class="${selectedDate===d.date ? 'row-selected' : ''}" style="cursor:pointer">
-          <td class="nowrap">${fmtDate(d.date)}</td>
-          <td>${d.screenMin == null ? '—' : `<span class="badge ${d.screenMin > score.target ? 'red' : 'green'}">${fmtDuration(d.screenMin)}</span>`}</td>
-          <td>${d.sleepMin == null ? '—' : fmtHours(d.sleepMin)}</td>
-          <td>${d.mood ? moodLabel(d.mood) : '—'}</td>
-          <td style="max-width:240px">${behaviorLabels(d.behaviors)}</td>
-          <td>${d.score == null ? '<span class="muted">—</span>' : `<span class="badge ${d.score >= 80 ? 'green' : d.score >= 60 ? 'amber' : 'red'}">${d.score}</span>`}</td>
-        </tr>`)
+        .map(
+          (d) => `<tr data-row-date="${escapeHtml(d.date)}" class="${selectedDate === d.date ? 'row-selected' : ''}" style="cursor:pointer">
+            <td class="nowrap">${fmtDate(d.date)}</td>
+            <td>${d.screenMin == null ? '—' : `<span class="badge ${d.screenMin > score.target ? 'red' : 'green'}">${fmtDuration(d.screenMin)}</span>`}</td>
+            <td>${d.sleepMin == null ? '—' : fmtHours(d.sleepMin)}</td>
+            <td>${d.mood ? moodLabel(d.mood) : '—'}</td>
+            <td style="max-width:240px">${behaviorLabels(d.behaviors)}</td>
+            <td>${d.score == null ? '<span class="muted">—</span>' : `<span class="badge ${d.score >= 80 ? 'green' : d.score >= 60 ? 'amber' : 'red'}">${d.score}</span>`}</td>
+          </tr>`
+        )
         .join('');
 
       root.innerHTML =
         pageHead(
           'Monitoring Harian',
-          'Rekap 14 hari catatan harian dan skor keseimbangan anak.',
-          `<button class="btn" onclick="window.print()">? Cetak</button>`
+          'Rekap catatan harian dan skor keseimbangan anak.',
+          `<button class="btn" onclick="window.print()">🖨️ Cetak</button>`
         ) +
         patientBanner(ctx.boot.child) +
         `<div style="margin-top:18px">
           ${scoreCard(score, { subtitle: 'Dari catatan harian orang tua', selectedDay })}
         </div>
         <div class="card" style="margin-top:18px">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Screen time</div>
-              <div class="card-sub">Target ${score.target} menit/hari. Geser grafik untuk melihat hari sebelumnya, klik batang untuk melihat detail.</div>
-            </div>
-          </div>
+          <div class="card-head"><div><div class="card-title">Screen time</div><div class="card-sub">Target ${score.target} menit/hari. Geser grafik untuk melihat hari sebelumnya, klik batang untuk detail.</div></div></div>
           ${screenChart(days, score.target)}
         </div>
         <div class="card" style="margin-top:18px">
-          <div class="card-head"><div><div class="card-title">Rekap harian</div><div class="card-sub">Diurutkan dari hari terbaru</div></div></div>
+          <div class="card-head"><div><div class="card-title">Rekap harian</div><div class="card-sub">Diurutkan dari hari terbaru · klik baris untuk detail</div></div></div>
           <div class="table-wrap"><table class="data">
             <thead><tr><th>Tanggal</th><th>Screen time</th><th>Tidur</th><th>Mood</th><th>Perilaku</th><th>Skor</th></tr></thead>
             <tbody>${tableRows || `<tr><td colspan="6"><div class="empty">Belum ada data.</div></td></tr>`}</tbody>
@@ -385,7 +534,10 @@ export async function monitoring(root, ctx) {
 
     function bindChart() {
       const scroll = root.querySelector('[data-chart-scroll]');
-      if (scroll && !scroll.dataset.ready) { scroll.scrollLeft = scroll.scrollWidth; scroll.dataset.ready = '1'; }
+      if (scroll && !scroll.dataset.ready) {
+        scroll.scrollLeft = scroll.scrollWidth;
+        scroll.dataset.ready = '1';
+      }
       root.querySelectorAll('[data-day]').forEach((el) => {
         try {
           const d = JSON.parse(decodeURIComponent(el.getAttribute('data-day')));
@@ -394,23 +546,34 @@ export async function monitoring(root, ctx) {
         el.addEventListener('click', () => {
           try {
             const d = JSON.parse(decodeURIComponent(el.getAttribute('data-day')));
-            const next = d.date === selectedDate ? null : d.date;
             const scrollLeft = root.querySelector('[data-chart-scroll]')?.scrollLeft;
-            selectedDate = next;
+            selectedDate = d.date === selectedDate ? null : d.date;
             render();
             const s = root.querySelector('[data-chart-scroll]');
-            if (s && scrollLeft != null) { s.scrollLeft = scrollLeft; s.dataset.ready = '1'; }
+            if (s && scrollLeft != null) {
+              s.scrollLeft = scrollLeft;
+              s.dataset.ready = '1';
+            }
           } catch {}
         });
       });
       root.querySelectorAll('[data-row-date]').forEach((row) => {
         row.addEventListener('click', () => {
           const date = row.getAttribute('data-row-date');
+          const scrollLeft = root.querySelector('[data-chart-scroll]')?.scrollLeft;
           selectedDate = date === selectedDate ? null : date;
           render();
+          const s = root.querySelector('[data-chart-scroll]');
+          if (s && scrollLeft != null) {
+            s.scrollLeft = scrollLeft;
+            s.dataset.ready = '1';
+          }
         });
       });
-      root.querySelector('[data-score-reset]')?.addEventListener('click', () => { selectedDate = null; render(); });
+      root.querySelector('[data-score-reset]')?.addEventListener('click', () => {
+        selectedDate = null;
+        render();
+      });
     }
 
     render();
