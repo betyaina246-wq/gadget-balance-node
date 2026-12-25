@@ -39,7 +39,7 @@ Aplikasi berjalan di komputer lokal dengan **autentikasi akun** dan **HTTPS**. S
 - Unggah/unduh berkas, filter berdasarkan jenis dan status, pencarian.
 
 ### 🤝 Ringkasan Tim (Admin, Perawat, Farmasi, ARS)
-- Linimasa kolaborasi dan ringkasan rencana asuhan.
+- Ringkasan rencana asuhan tim.
 
 ---
 
@@ -53,7 +53,7 @@ Target harian mengikuti rekomendasi WHO 2019 untuk anak usia 2–4 tahun:
 | Aktivitas fisik | ≥ 180 menit/hari |
 | Tidur | 10–13 jam/hari |
 
-**Balance Score (0–100)** dihitung otomatis dari catatan orang tua dengan bobot:
+**Balance Score (0–100)** dihitung otomatis dari catatan harian dengan bobot:
 
 - Screen time 35%
 - Aktivitas fisik 30%

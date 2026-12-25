@@ -4,7 +4,6 @@ import {
   fmtDate,
   fmtDuration,
   fmtHours,
-  fmtDateTime,
   todayISO,
   moodLabel,
   behaviorLabels,
@@ -20,7 +19,6 @@ import {
   pageHead,
   statCard,
   scoreCard,
-  alertsCard,
   patientBanner,
 } from './shared.js';
 import { screenChart } from '../charts.js';
@@ -121,13 +119,10 @@ const isFilled = (data) =>
 export async function dashboard(root, ctx) {
   root.innerHTML = loadingHtml();
   try {
-    const [score, plans, assessments, gadget, sleep, mood] = await Promise.all([
+    const [score, plans, assessments] = await Promise.all([
       api.get('/api/score?days=14'),
       api.get('/api/care-plans'),
       api.get('/api/assessments'),
-      api.get('/api/gadget-logs?limit=5'),
-      api.get('/api/sleep-logs?limit=5'),
-      api.get('/api/mood-logs?limit=5'),
     ]);
 
     const filled = PHASES.filter((phase) => isFilled(assessments[phase.key]?.data)).length;
@@ -135,14 +130,6 @@ export async function dashboard(root, ctx) {
     const week = score.days.slice(-7);
     const avgScreen = Math.round(week.reduce((s, d) => s + (d.screenMin || 0), 0) / week.filter((d) => d.screenMin != null).length || 0) || null;
     const avgSleep = Math.round(week.reduce((s, d) => s + (d.sleepMin || 0), 0) / week.filter((d) => d.sleepMin != null).length || 0) || null;
-
-    const recent = [
-      ...gadget.map((r) => ({ icon: '📱', title: `Gadget ${fmtDuration(r.duration_min)}`, detail: `${r.device || ''} · ${r.activity || ''}`, ts: r.created_at })),
-      ...sleep.map((r) => ({ icon: '🌙', title: `Tidur ${fmtHours(r.duration_min)}`, detail: `${r.bedtime || ''} – ${r.wake_time || ''}`, ts: r.created_at })),
-      ...mood.map((r) => ({ icon: '🙂', title: `Mood ${moodLabel(r.mood)}`, detail: r.condition_notes || '', ts: r.created_at })),
-    ]
-      .sort((a, b) => String(b.ts).localeCompare(String(a.ts)))
-      .slice(0, 6);
 
     root.innerHTML =
       pageHead(
@@ -158,9 +145,8 @@ export async function dashboard(root, ctx) {
         ${statCard({ icon: '📱', label: 'Rata-rata screen time', value: avgScreen ? fmtDuration(avgScreen) : '—', hint: '7 hari terakhir', tone: 'rose' })}
         ${statCard({ icon: '🌙', label: 'Rata-rata tidur', value: avgSleep ? fmtHours(avgSleep) : '—', hint: '7 hari terakhir' })}
       </div>
-      <div class="grid-2">
+      <div style="margin-top:18px">
         ${scoreCard(score, { subtitle: 'Dari catatan harian orang tua' })}
-        ${alertsCard(score.alerts)}
       </div>
       <div class="card" style="margin-top:18px">
         <div class="card-head"><div><div class="card-title">Screen time harian</div><div class="card-sub">Target ${score.target} menit/hari</div></div></div>
@@ -198,22 +184,6 @@ export async function dashboard(root, ctx) {
             </tbody>
           </table>
         </div>
-      </div>
-      <div class="card" style="margin-top:18px">
-        <div class="card-head"><div><div class="card-title">Catatan orang tua terbaru</div><div class="card-sub">Sumber data monitoring</div></div></div>
-        ${
-          recent.length
-            ? `<ul class="timeline">${recent
-                .map(
-                  (item) => `<li class="tl-item">
-                    <div class="tl-meta"><span>${item.icon} ${escapeHtml(relativeTime(item.ts))}</span></div>
-                    <strong>${escapeHtml(item.title)}</strong>
-                    ${item.detail ? `<p>${escapeHtml(item.detail)}</p>` : ''}
-                  </li>`
-                )
-                .join('')}</ul>`
-            : `<div class="empty">Belum ada catatan.</div>`
-        }
       </div>`;
   } catch (error) {
     root.innerHTML = errorHtml(error);
@@ -499,7 +469,7 @@ export async function monitoring(root, ctx) {
     root.innerHTML =
       pageHead(
         'Monitoring Harian',
-        'Rekap 14 hari catatan orang tua dan skor keseimbangan anak.',
+        'Rekap 14 hari catatan harian dan skor keseimbangan anak.',
         `<button class="btn" onclick="window.print()">🖨️ Cetak</button>`
       ) +
       patientBanner(ctx.boot.child) +
@@ -507,7 +477,6 @@ export async function monitoring(root, ctx) {
         <div class="card-head"><div><div class="card-title">Screen time</div><div class="card-sub">Target ${score.target} menit/hari</div></div></div>
         ${screenChart(days, score.target)}
       </div>
-      ${alertsCard(score.alerts).replace('class="card"', 'class="card" style="margin-top:18px"')}
       <div class="card" style="margin-top:18px">
         <div class="card-head"><div><div class="card-title">Rekap harian</div><div class="card-sub">Diurutkan dari hari terbaru</div></div></div>
         <div class="table-wrap"><table class="data">

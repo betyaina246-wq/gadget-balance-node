@@ -70,23 +70,7 @@ export function scoreCard(score, { title = 'Balance Score', subtitle = '', mode 
   </div>`;
 }
 
-export function alertsCard(alerts) {
-  const items = alerts?.length
-    ? alerts
-        .map(
-          (a) => `<div class="alert-item ${a.level}">
-            <div class="ai-ico">${a.level === 'danger' ? '🚨' : a.level === 'warning' ? '⚠️' : '✅'}</div>
-            <div><strong>${escapeHtml(a.title)}</strong><span>${escapeHtml(a.detail || '')}</span></div>
-          </div>`
-        )
-        .join('')
-    : `<div class="alert-item success"><div class="ai-ico">✅</div><div><strong>Semua indikator terkendali</strong><span>Belum ada peringatan untuk periode ini.</span></div></div>`;
 
-  return `<div class="card">
-    <div class="card-head"><div><div class="card-title">Peringatan & Catatan</div><div class="card-sub">Analisis otomatis dari catatan harian</div></div></div>
-    <div class="alert-list">${items}</div>
-  </div>`;
-}
 
 export function patientBanner(child, extra = '') {
   if (!child) return '';

@@ -16,7 +16,7 @@ import {
   confirmDialog,
   relativeTime,
 } from '../ui.js';
-import { loadingHtml, errorHtml, pageHead, statCard, scoreCard, alertsCard, patientBanner, emptyCard } from './shared.js';
+import { loadingHtml, errorHtml, pageHead, statCard, scoreCard, patientBanner, emptyCard } from './shared.js';
 import { screenChart } from '../charts.js';
 
 const DEVICES = ['Handphone', 'Tablet', 'Televisi', 'Laptop', 'Lainnya'];
@@ -65,7 +65,6 @@ export async function dashboard(root, ctx) {
       </div>
       <div class="grid-2">
         ${scoreCard(score, { subtitle: 'Dihitung otomatis dari catatan harian Anda' })}
-        ${alertsCard(score.alerts)}
       </div>
       <div class="card" style="margin-top:18px">
         <div class="card-head"><div><div class="card-title">Screen time 7 hari</div><div class="card-sub">Batang merah berarti melewati target</div></div><span class="badge ${score.overall >= 80 ? 'green' : score.overall >= 60 ? 'amber' : 'red'}">${escapeHtml(score.label)}</span></div>

@@ -60,18 +60,6 @@ export async function dashboard(root) {
         </div>
         <div class="stack">
           <div class="card">
-            <div class="card-head"><div><div class="card-title">Materi per kategori</div></div></div>
-            <div class="stack" style="gap:12px">
-              ${CATEGORIES.map((category) => {
-                const count = list.filter((m) => m.category === category).length;
-                return `<div>
-                  <div class="spread small" style="margin-bottom:4px"><span>${category}</span><strong>${count}</strong></div>
-                  <div class="progress"><span style="width:${list.length ? (count / list.length) * 100 : 0}%"></span></div>
-                </div>`;
-              }).join('')}
-            </div>
-          </div>
-          <div class="card">
             <div class="card-head"><div><div class="card-title">Catatan farmasi</div></div></div>
             <p class="small" style="color:var(--ink-500);line-height:1.7">
               Edukasi orang tua ditekankan pada perbaikan rutinitas tidur dan pembatasan gadget, bukan pemberian obat penenang.
