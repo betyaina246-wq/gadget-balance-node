@@ -51,14 +51,14 @@ export function scoreCard(score, { title = 'Balance Score', subtitle = '', mode 
   const dayTitle = mode === 'overall'
     ? `Rata-rata ${score.days.length} hari terakhir`
     : (selectedDay
-      ? `Data tanggal <strong>${escapeHtml(fmtDate(day.date))}</strong> ? Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '?'}</strong>`
-      : `Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '?'}</strong>`);
+      ? `Data tanggal <strong>${escapeHtml(fmtDate(day.date))}</strong> · Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '—'}</strong>`
+      : `Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '—'}</strong>`);
 
   return `<div class="card" data-score-card>
     <div class="card-head">
       <div>
         <div class="card-title">${escapeHtml(title)}</div>
-        <div class="card-sub">${escapeHtml(subtitle || `Target screen time ${score.target} menit/hari`)}${selectedDay ? ' ? <button type="button" class="link-btn" data-score-reset>kembali ke hari ini</button>' : ''}</div>
+        <div class="card-sub">${escapeHtml(subtitle || `Target screen time ${score.target} menit/hari`)}${selectedDay ? ' · <button type="button" class="link-btn" data-score-reset>kembali ke hari ini</button>' : ''}</div>
       </div>
       <span class="badge ${tone === 'success' ? 'green' : tone === 'warning' ? 'amber' : 'red'}">${escapeHtml(label || 'Belum ada data')}</span>
     </div>
@@ -68,9 +68,9 @@ export function scoreCard(score, { title = 'Balance Score', subtitle = '', mode 
         <h3>${value == null ? 'Belum ada data' : `${Math.round(value)} dari 100`}</h3>
         <p>${dayTitle}</p>
         <div class="metric-list">
-          <div class="metric"><label>Screen time</label><strong>${day?.screenMin == null ? '?' : fmtDuration(day.screenMin)}</strong></div>
-          <div class="metric"><label>Tidur</label><strong>${day?.sleepMin == null ? '?' : fmtHours(day.sleepMin)}</strong></div>
-          <div class="metric"><label>Aktivitas</label><strong>${day?.activityMin == null ? '?' : fmtDuration(day.activityMin)}</strong></div>
+          <div class="metric"><label>Screen time</label><strong>${day?.screenMin == null ? '—' : fmtDuration(day.screenMin)}</strong></div>
+          <div class="metric"><label>Tidur</label><strong>${day?.sleepMin == null ? '—' : fmtHours(day.sleepMin)}</strong></div>
+          <div class="metric"><label>Aktivitas</label><strong>${day?.activityMin == null ? '—' : fmtDuration(day.activityMin)}</strong></div>
           <div class="metric"><label>Perilaku</label><strong>${day?.behaviors?.length ? `${day.behaviors.length} catatan` : 'Tenang'}</strong></div>
         </div>
       </div>

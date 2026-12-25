@@ -57,16 +57,16 @@ export async function dashboard(root, ctx) {
 
       root.innerHTML =
         pageHead(
-          `Halo, ${child?.parent_name ? escapeHtml(child.parent_name.split(' ')[0]) : 'Bunda'} ??`,
+          `Halo, ${child?.parent_name ? escapeHtml(child.parent_name.split(' ')[0]) : 'Bunda'} 👋`,
           `Pantau keseimbangan gadget ${escapeHtml(child?.name || 'anak')} hari ini.`,
-          `${link('parent', 'gadget', '?? Catat Gadget', true)}
-         ${link('parent', 'sleep', '?? Catat Tidur')}`
+          `${link('parent', 'gadget', '📱 Catat Gadget', true)}
+         ${link('parent', 'sleep', '🌙 Catat Tidur')}`
         ) +
         patientBanner(child, `<span class="badge gray">${escapeHtml(fmtDateLong(new Date()))}</span>`) +
         `<div class="stat-grid" style="margin-top:18px">
-          ${statCard({ icon: '??', label: selectedDay ? 'Screen time' : 'Screen time hari ini', value: display.screenMin == null ? '?' : fmtDuration(display.screenMin), hint: selectedDay ? fmtDate(display.date) : `Target ${score.target} menit`, tone: display.screenMin > score.target ? 'rose' : '' })}
-          ${statCard({ icon: '??', label: selectedDay ? 'Tidur' : 'Tidur semalam', value: display.sleepMin == null ? '?' : fmtHours(display.sleepMin), hint: selectedDay ? fmtDate(display.date) : 'Target 10?13 jam', tone: 'sky' })}
-          ${statCard({ icon: '??', label: selectedDay ? 'Mood' : 'Mood hari ini', value: display.mood ? moodLabel(display.mood) : '?', hint: selectedDay ? fmtDate(display.date) : (display.behaviors?.length ? `${display.behaviors.length} catatan perilaku` : 'Belum ada catatan'), tone: 'violet' })}
+          ${statCard({ icon: '📱', label: selectedDay ? 'Screen time' : 'Screen time hari ini', value: display.screenMin == null ? '—' : fmtDuration(display.screenMin), hint: selectedDay ? fmtDate(display.date) : `Target ${score.target} menit`, tone: display.screenMin > score.target ? 'rose' : '' })}
+          ${statCard({ icon: '🌙', label: selectedDay ? 'Tidur' : 'Tidur semalam', value: display.sleepMin == null ? '—' : fmtHours(display.sleepMin), hint: selectedDay ? fmtDate(display.date) : 'Target 10–13 jam', tone: 'sky' })}
+          ${statCard({ icon: '😊', label: selectedDay ? 'Mood' : 'Mood hari ini', value: display.mood ? moodLabel(display.mood) : '—', hint: selectedDay ? fmtDate(display.date) : (display.behaviors?.length ? `${display.behaviors.length} catatan perilaku` : 'Belum ada catatan'), tone: 'violet' })}
         </div>
         <div class="grid-2">
           ${scoreCard(score, { subtitle: 'Dihitung otomatis dari catatan harian Anda', selectedDay })}
@@ -96,7 +96,7 @@ export async function dashboard(root, ctx) {
                       </li>`
                     )
                     .join('')}</ul>`
-                : `<div class="empty"><div class="empty-ico">??</div>Mulai catat penggunaan gadget, tidur, dan mood anak.</div>`
+                : `<div class="empty"><div class="empty-ico">📝</div>Mulai catat penggunaan gadget, tidur, dan mood anak.</div>`
             }
           </div>
           <div class="card">
@@ -279,8 +279,8 @@ async function drawMood(root) {
       `<button class="btn primary" data-add>+ Tambah Catatan</button>`
     ) +
     `<div class="stat-grid">
-      ${statCard({ icon: '??', label: 'Mood terbanyak', value: week.length ? moodLabel(week[0].mood) : '?', hint: 'Catatan terakhir', tone: 'violet' })}
-      ${statCard({ icon: '??', label: 'Total catatan', value: rows.length, hint: 'Seluruh riwayat' })}
+      ${statCard({ icon: '😊', label: 'Mood terbanyak', value: week.length ? moodLabel(week[0].mood) : '—', hint: 'Catatan terakhir', tone: 'violet' })}
+      ${statCard({ icon: '📝', label: 'Total catatan', value: rows.length, hint: 'Seluruh riwayat' })}
     </div>
     <div class="card">
       <div data-table>${moodTable(rows)}</div>
@@ -298,7 +298,7 @@ async function drawMood(root) {
                 <td class="nowrap">${fmtDate(r.date)}</td>
                 <td>${moodLabel(r.mood)}</td>
                 <td style="max-width:260px">${behaviorLabels(behaviors)}</td>
-                <td><span class="small muted">${escapeHtml(r.condition_notes || '?')}</span></td>
+                <td><span class="small muted">${escapeHtml(r.condition_notes || '—')}</span></td>
                 <td class="actions">
                   <button class="btn sm" data-edit="${r.id}">Edit</button>
                   <button class="btn sm danger" data-del="${r.id}">Hapus</button>
@@ -306,7 +306,7 @@ async function drawMood(root) {
               </tr>`;
             })
             .join('')
-        : `<tr><td colspan="5"><div class="empty"><div class="empty-ico">??</div>Belum ada catatan mood.</div></td></tr>`}</tbody>
+        : `<tr><td colspan="5"><div class="empty"><div class="empty-ico">😊</div>Belum ada catatan mood.</div></td></tr>`}</tbody>
     </table></div>`;
   }
 

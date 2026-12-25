@@ -138,15 +138,15 @@ export async function dashboard(root, ctx) {
         pageHead(
           'Dashboard Perawat',
           'Pantau keseimbangan harian, asesmen, dan rencana asuhan anak.',
-          `<a class="btn" href="#/nurse/monitoring">?? Monitoring Harian</a>
-         <a class="btn primary" href="#/nurse/assessment">?? Lanjut Asesmen</a>`
+          `<a class="btn" href="#/nurse/monitoring">📋 Monitoring Harian</a>
+         <a class="btn primary" href="#/nurse/assessment">🩺 Lanjut Asesmen</a>`
         ) +
         patientBanner(ctx.boot.child) +
         `<div class="stat-grid" style="margin-top:18px">
-          ${statCard({ icon: '??', label: 'Asesmen terisi', value: `${filled}/4`, hint: 'SGD 1 & 2 ? Evaluasi akhir', tone: 'amber' })}
-          ${statCard({ icon: '??', label: 'Rencana berjalan', value: activePlans, hint: `${plans.length} total rencana`, tone: 'sky' })}
-          ${statCard({ icon: '??', label: 'Rata-rata screen time', value: avgScreen ? fmtDuration(avgScreen) : '?', hint: '7 hari terakhir', tone: 'rose' })}
-          ${statCard({ icon: '??', label: 'Rata-rata tidur', value: avgSleep ? fmtHours(avgSleep) : '?', hint: '7 hari terakhir' })}
+          ${statCard({ icon: '🩺', label: 'Asesmen terisi', value: `${filled}/4`, hint: 'SGD 1 & 2 – Evaluasi akhir', tone: 'amber' })}
+          ${statCard({ icon: '📋', label: 'Rencana berjalan', value: activePlans, hint: `${plans.length} total rencana`, tone: 'sky' })}
+          ${statCard({ icon: '📱', label: 'Rata-rata screen time', value: avgScreen ? fmtDuration(avgScreen) : '—', hint: '7 hari terakhir', tone: 'rose' })}
+          ${statCard({ icon: '🌙', label: 'Rata-rata tidur', value: avgSleep ? fmtHours(avgSleep) : '—', hint: '7 hari terakhir' })}
         </div>
         <div style="margin-top:18px">
           ${scoreCard(score, { subtitle: 'Dari catatan harian orang tua', selectedDay })}
@@ -166,7 +166,7 @@ export async function dashboard(root, ctx) {
             ${PHASES.map((phase, index) => {
               const done = isFilled(assessments[phase.key]?.data);
               return `<a class="step ${done ? 'done' : ''}" href="#/nurse/assessment" style="text-decoration:none;color:inherit">
-                <div class="step-no">${done ? '?' : index + 1}</div>
+                <div class="step-no">${done ? '✓' : index + 1}</div>
                 <strong>${phase.label}</strong>
                 <small>${done ? 'Terisi' : 'Belum diisi'}</small>
               </a>`;
@@ -181,7 +181,7 @@ export async function dashboard(root, ctx) {
               <tbody>${plans.length ? plans.slice(0, 6).map((p) => `<tr>
                 <td><strong>${escapeHtml(p.diagnosis)}</strong></td>
                 <td class="small muted">${escapeHtml(p.intervention)}</td>
-                <td class="small">${escapeHtml(p.target || '?')}</td>
+                <td class="small">${escapeHtml(p.target || '—')}</td>
                 <td>${statusBadge(p.status)}</td>
               </tr>`).join('') : '<tr><td colspan="4"><div class="empty">Belum ada rencana asuhan.</div></td></tr>'}</tbody>
             </table>
@@ -346,11 +346,11 @@ export async function monitoring(root, ctx) {
         .reverse()
         .map((d) => `<tr data-row-date="${escapeHtml(d.date)}" class="${selectedDate===d.date ? 'row-selected' : ''}" style="cursor:pointer">
           <td class="nowrap">${fmtDate(d.date)}</td>
-          <td>${d.screenMin == null ? '?' : `<span class="badge ${d.screenMin > score.target ? 'red' : 'green'}">${fmtDuration(d.screenMin)}</span>`}</td>
-          <td>${d.sleepMin == null ? '?' : fmtHours(d.sleepMin)}</td>
-          <td>${d.mood ? moodLabel(d.mood) : '?'}</td>
+          <td>${d.screenMin == null ? '—' : `<span class="badge ${d.screenMin > score.target ? 'red' : 'green'}">${fmtDuration(d.screenMin)}</span>`}</td>
+          <td>${d.sleepMin == null ? '—' : fmtHours(d.sleepMin)}</td>
+          <td>${d.mood ? moodLabel(d.mood) : '—'}</td>
           <td style="max-width:240px">${behaviorLabels(d.behaviors)}</td>
-          <td>${d.score == null ? '<span class="muted">?</span>' : `<span class="badge ${d.score >= 80 ? 'green' : d.score >= 60 ? 'amber' : 'red'}">${d.score}</span>`}</td>
+          <td>${d.score == null ? '<span class="muted">—</span>' : `<span class="badge ${d.score >= 80 ? 'green' : d.score >= 60 ? 'amber' : 'red'}">${d.score}</span>`}</td>
         </tr>`)
         .join('');
 
@@ -358,7 +358,7 @@ export async function monitoring(root, ctx) {
         pageHead(
           'Monitoring Harian',
           'Rekap 14 hari catatan harian dan skor keseimbangan anak.',
-          `<button class="btn" onclick="window.print()">??? Cetak</button>`
+          `<button class="btn" onclick="window.print()">? Cetak</button>`
         ) +
         patientBanner(ctx.boot.child) +
         `<div style="margin-top:18px">
