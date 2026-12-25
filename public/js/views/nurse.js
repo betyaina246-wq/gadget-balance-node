@@ -501,6 +501,7 @@ export async function monitoring(root, ctx) {
             <td class="nowrap">${fmtDate(d.date)}</td>
             <td>${d.screenMin == null ? '—' : `<span class="badge ${d.screenMin > score.target ? 'red' : 'green'}">${fmtDuration(d.screenMin)}</span>`}</td>
             <td>${d.sleepMin == null ? '—' : fmtHours(d.sleepMin)}</td>
+            <td>${d.activityMin == null ? '—' : fmtDuration(d.activityMin)}</td>
             <td>${d.mood ? moodLabel(d.mood) : '—'}</td>
             <td style="max-width:240px">${behaviorLabels(d.behaviors)}</td>
             <td>${d.score == null ? '<span class="muted">—</span>' : `<span class="badge ${d.score >= 80 ? 'green' : d.score >= 60 ? 'amber' : 'red'}">${d.score}</span>`}</td>
@@ -525,8 +526,8 @@ export async function monitoring(root, ctx) {
         <div class="card" style="margin-top:18px">
           <div class="card-head"><div><div class="card-title">Rekap harian</div><div class="card-sub">Diurutkan dari hari terbaru · klik baris untuk detail</div></div></div>
           <div class="table-wrap"><table class="data">
-            <thead><tr><th>Tanggal</th><th>Screen time</th><th>Tidur</th><th>Mood</th><th>Perilaku</th><th>Skor</th></tr></thead>
-            <tbody>${tableRows || `<tr><td colspan="6"><div class="empty">Belum ada data.</div></td></tr>`}</tbody>
+            <thead><tr><th>Tanggal</th><th>Screen time</th><th>Tidur</th><th>Aktivitas</th><th>Mood</th><th>Perilaku</th><th>Skor</th></tr></thead>
+            <tbody>${tableRows || `<tr><td colspan="7"><div class="empty">Belum ada data.</div></td></tr>`}</tbody>
           </table></div>
         </div>`;
       bindChart();

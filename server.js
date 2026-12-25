@@ -318,7 +318,7 @@ const FIELDS = {
   ],
   gadget_logs: ['child_id', 'date', 'duration_min', 'device', 'activity', 'notes'],
   sleep_logs: ['child_id', 'date', 'bedtime', 'wake_time', 'duration_min', 'quality', 'notes'],
-  mood_logs: ['child_id', 'date', 'mood', 'behaviors', 'condition_notes'],
+  mood_logs: ['child_id', 'date', 'mood', 'behaviors', 'activity_min', 'condition_notes'],
   care_plans: ['child_id', 'title', 'description', 'pic', 'status', 'start_date', 'end_date'],
   materials: [
     'title',
@@ -790,6 +790,7 @@ registerLogs(
     if (body.behaviors !== undefined) {
       data.behaviors = JSON.stringify(Array.isArray(body.behaviors) ? body.behaviors : []);
     }
+    if (body.activity_min !== undefined) data.activity_min = toNumber(body.activity_min, 0);
     if (body.condition_notes !== undefined) data.condition_notes = body.condition_notes;
     return data;
   },

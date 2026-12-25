@@ -390,7 +390,7 @@ function seed() {
         behavior:
           'Tantrum 3-4 kali/hari, menolak lepas gadget, mudah rewel, belum mampu mengungkapkan emosi dengan kata-kata.',
         activity:
-          'Sebagian besar waktu di dalam rumah, aktivitas fisik masih kurang.',
+          'Aktivitas fisik di luar rumah <60 menit/hari. Sebagian besar waktu di dalam rumah.',
         family:
           'Kedua orang tua bekerja. Pengasuhan dibantu nenek. Aturan screen time belum konsisten dan sering dilanggar saat anak menangis.',
         notes:

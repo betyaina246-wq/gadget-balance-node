@@ -65,6 +65,7 @@ export async function dashboard(root, ctx) {
         `<div class="stat-grid" style="margin-top:18px">
           ${statCard({ icon: '📱', label: selectedDay ? 'Screen time' : 'Screen time hari ini', value: display.screenMin == null ? '—' : fmtDuration(display.screenMin), hint: selectedDay ? fmtDate(display.date) : `Target ${score.target} menit`, tone: display.screenMin > score.target ? 'rose' : '' })}
           ${statCard({ icon: '🌙', label: selectedDay ? 'Tidur' : 'Tidur semalam', value: display.sleepMin == null ? '—' : fmtHours(display.sleepMin), hint: selectedDay ? fmtDate(display.date) : 'Target 10–13 jam', tone: 'sky' })}
+          ${statCard({ icon: '🏃', label: 'Aktivitas fisik', value: display.activityMin == null ? '—' : fmtDuration(display.activityMin), hint: selectedDay ? fmtDate(display.date) : 'Target 180 menit', tone: 'amber' })}
           ${statCard({ icon: '🙂', label: selectedDay ? 'Mood' : 'Mood hari ini', value: display.mood ? moodLabel(display.mood) : '—', hint: selectedDay ? fmtDate(display.date) : (display.behaviors?.length ? `${display.behaviors.length} catatan perilaku` : 'Belum ada catatan'), tone: 'violet' })}
         </div>
         <div class="grid-2">
@@ -384,11 +385,12 @@ async function drawMood(root) {
   root.innerHTML =
     pageHead(
       'Catatan Mood Anak',
-      'Catat suasana hati, perilaku, dan kondisi anak.',
+      'Catat suasana hati, perilaku, dan aktivitas fisik anak.',
       `<button class="btn primary" data-add>+ Tambah Catatan</button>`
     ) +
     `<div class="stat-grid">
       ${statCard({ icon: '😊', label: 'Mood terbanyak', value: week.length ? moodLabel(week[0].mood) : '—', hint: 'Catatan terakhir', tone: 'violet' })}
+      ${statCard({ icon: '🏃', label: 'Rata-rata aktivitas', value: week.length ? fmtDuration(Math.round(week.reduce((s, r) => s + Number(r.activity_min || 0), 0) / week.length)) : '—', hint: '7 hari terakhir', tone: 'amber' })}
       ${statCard({ icon: '📅', label: 'Total catatan', value: rows.length, hint: 'Seluruh riwayat' })}
     </div>
     <div class="card">
@@ -397,7 +399,7 @@ async function drawMood(root) {
 
   function moodTable(list) {
     return `<div class="table-wrap"><table class="data">
-      <thead><tr><th>Tanggal</th><th>Mood</th><th>Perilaku</th><th>Kondisi</th><th>Aksi</th></tr></thead>
+      <thead><tr><th>Tanggal</th><th>Mood</th><th>Perilaku</th><th>Aktivitas fisik</th><th>Kondisi</th><th>Aksi</th></tr></thead>
       <tbody>${list.length
         ? list
             .map((r) => {
@@ -407,6 +409,7 @@ async function drawMood(root) {
                 <td class="nowrap">${fmtDate(r.date)}</td>
                 <td>${moodLabel(r.mood)}</td>
                 <td style="max-width:260px">${behaviorLabels(behaviors)}</td>
+                <td>${r.activity_min == null ? '—' : fmtDuration(r.activity_min)}</td>
                 <td><span class="small muted">${escapeHtml(r.condition_notes || '—')}</span></td>
                 <td class="actions">
                   <button class="btn sm" data-edit="${r.id}">Edit</button>
@@ -415,7 +418,7 @@ async function drawMood(root) {
               </tr>`;
             })
             .join('')
-        : `<tr><td colspan="5"><div class="empty"><div class="empty-ico">🙂</div>Belum ada catatan mood.</div></td></tr>`}</tbody>
+        : `<tr><td colspan="6"><div class="empty"><div class="empty-ico">🙂</div>Belum ada catatan mood.</div></td></tr>`}</tbody>
     </table></div>`;
   }
 
@@ -452,11 +455,12 @@ async function drawMood(root) {
             { value: 'ceria', label: 'Ceria' },
           ],
         },
+        { name: 'activity_min', label: 'Aktivitas fisik / bermain di luar (menit)', type: 'number', min: 0, max: 600, hint: 'Target WHO: 180 menit/hari.' },
         { name: 'condition_notes', label: 'Kondisi / catatan', type: 'textarea', rows: 3, placeholder: 'Contoh: tantrum saat gadget diminta.' },
       ],
       values: row
         ? { ...row, behaviors: selected }
-        : { date: todayISO(), mood: 'netral', behaviors: [] },
+        : { date: todayISO(), mood: 'netral', behaviors: [], activity_min: 120 },
       onSubmit: async (values) => {
         if (row) await api.put(`/api/mood-logs/${row.id}`, values);
         else await api.post('/api/mood-logs', values);
