@@ -40,37 +40,43 @@ export function statCard({ icon = '📊', label, value, hint = '', tone = '' }) 
   </div>`;
 }
 
-export function scoreCard(score, { title = 'Balance Score', subtitle = '', mode = 'today' } = {}) {
-  const value = mode === 'overall' ? score.overall : score.today?.score;
-  const label = mode === 'overall' ? score.label : score.todayLabel;
-  const today = score.today || {};
+export function scoreCard(score, { title = 'Balance Score', subtitle = '', mode = 'today', selectedDay = null } = {}) {
+  const day = selectedDay || (mode === 'overall' ? null : score.today) || null;
+  const value = mode === 'overall' ? score.overall : day?.score;
+  const label = mode === 'overall'
+    ? score.label
+    : (selectedDay ? (day?.score == null ? 'Belum ada data' : day.score >= 80 ? 'Seimbang' : day.score >= 60 ? 'Cukup' : 'Perlu perhatian') : score.todayLabel);
   const tone = value == null ? 'danger' : value >= 80 ? 'success' : value >= 60 ? 'warning' : 'danger';
+  const gaugeLabel = mode === 'overall' ? 'Rata-rata' : (selectedDay ? fmtDate(day.date) : 'Hari ini');
+  const dayTitle = mode === 'overall'
+    ? `Rata-rata ${score.days.length} hari terakhir`
+    : (selectedDay
+      ? `Data tanggal <strong>${escapeHtml(fmtDate(day.date))}</strong> ? Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '?'}</strong>`
+      : `Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '?'}</strong>`);
 
-  return `<div class="card">
+  return `<div class="card" data-score-card>
     <div class="card-head">
       <div>
         <div class="card-title">${escapeHtml(title)}</div>
-        <div class="card-sub">${escapeHtml(subtitle || `Target screen time ${score.target} menit/hari`)}</div>
+        <div class="card-sub">${escapeHtml(subtitle || `Target screen time ${score.target} menit/hari`)}${selectedDay ? ' ? <button type="button" class="link-btn" data-score-reset>kembali ke hari ini</button>' : ''}</div>
       </div>
-      <span class="badge ${tone === 'success' ? 'green' : tone === 'warning' ? 'amber' : 'red'}">${escapeHtml(label)}</span>
+      <span class="badge ${tone === 'success' ? 'green' : tone === 'warning' ? 'amber' : 'red'}">${escapeHtml(label || 'Belum ada data')}</span>
     </div>
     <div class="gauge-card">
-      ${gaugeHtml(value, mode === 'overall' ? 'Rata-rata' : 'Hari ini')}
+      ${gaugeHtml(value, gaugeLabel)}
       <div class="gauge-info">
         <h3>${value == null ? 'Belum ada data' : `${Math.round(value)} dari 100`}</h3>
-        <p>${mode === 'overall' ? `Rata-rata ${score.days.length} hari terakhir` : `Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '—'}</strong>`}</p>
+        <p>${dayTitle}</p>
         <div class="metric-list">
-          <div class="metric"><label>Screen time</label><strong>${today.screenMin == null ? '—' : fmtDuration(today.screenMin)}</strong></div>
-          <div class="metric"><label>Tidur</label><strong>${today.sleepMin == null ? '—' : fmtHours(today.sleepMin)}</strong></div>
-          <div class="metric"><label>Aktivitas</label><strong>${today.activityMin == null ? '—' : fmtDuration(today.activityMin)}</strong></div>
-          <div class="metric"><label>Perilaku</label><strong>${today.behaviors?.length ? `${today.behaviors.length} catatan` : 'Tenang'}</strong></div>
+          <div class="metric"><label>Screen time</label><strong>${day?.screenMin == null ? '?' : fmtDuration(day.screenMin)}</strong></div>
+          <div class="metric"><label>Tidur</label><strong>${day?.sleepMin == null ? '?' : fmtHours(day.sleepMin)}</strong></div>
+          <div class="metric"><label>Aktivitas</label><strong>${day?.activityMin == null ? '?' : fmtDuration(day.activityMin)}</strong></div>
+          <div class="metric"><label>Perilaku</label><strong>${day?.behaviors?.length ? `${day.behaviors.length} catatan` : 'Tenang'}</strong></div>
         </div>
       </div>
     </div>
   </div>`;
 }
-
-
 
 export function patientBanner(child, extra = '') {
   if (!child) return '';

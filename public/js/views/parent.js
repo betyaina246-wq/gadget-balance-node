@@ -42,182 +42,112 @@ export async function dashboard(root, ctx) {
 
     const today = score.today || {};
     const recent = [
-      ...gadget.map((r) => ({ type: '📱 Gadget', title: `${fmtDuration(r.duration_min)} · ${r.device || '-'}`, detail: r.activity || '', ts: r.created_at })),
-      ...sleep.map((r) => ({ type: '🌙 Tidur', title: `${fmtHours(r.duration_min)}`, detail: `${r.bedtime || '-'} – ${r.wake_time || '-'}`, ts: r.created_at })),
-      ...mood.map((r) => ({ type: '🙂 Mood', title: moodLabel(r.mood), detail: r.condition_notes || '', ts: r.created_at })),
+      ...gadget.map((r) => ({ type: '?? Gadget', title: `${fmtDuration(r.duration_min)} ? ${r.device || '-'}`, detail: r.activity || '', ts: r.created_at })),
+      ...sleep.map((r) => ({ type: '?? Tidur', title: `${fmtHours(r.duration_min)}`, detail: `${r.bedtime || '-'} ? ${r.wake_time || '-'}`, ts: r.created_at })),
+      ...mood.map((r) => ({ type: '?? Mood', title: moodLabel(r.mood), detail: r.condition_notes || '', ts: r.created_at })),
     ]
       .sort((a, b) => String(b.ts).localeCompare(String(a.ts)))
       .slice(0, 6);
 
-    root.innerHTML =
-      pageHead(
-        `Halo, ${child?.parent_name ? escapeHtml(child.parent_name.split(' ')[0]) : 'Bunda'} 👋`,
-        `Pantau keseimbangan gadget ${escapeHtml(child?.name || 'anak')} hari ini.`,
-        `${link('parent', 'gadget', '📱 Catat Gadget', true)}
-         ${link('parent', 'sleep', '🌙 Catat Tidur')}`
-      ) +
-      patientBanner(child, `<span class="badge gray">${escapeHtml(fmtDateLong(new Date()))}</span>`) +
-      `<div class="stat-grid" style="margin-top:18px">
-        ${statCard({ icon: '📱', label: 'Screen time hari ini', value: today.screenMin == null ? '—' : fmtDuration(today.screenMin), hint: `Target ${score.target} menit`, tone: today.screenMin > score.target ? 'rose' : '' })}
-        ${statCard({ icon: '🌙', label: 'Tidur semalam', value: today.sleepMin == null ? '—' : fmtHours(today.sleepMin), hint: 'Target 10–13 jam', tone: 'sky' })}
-        ${statCard({ icon: '🏃', label: 'Aktivitas fisik', value: today.activityMin == null ? '—' : fmtDuration(today.activityMin), hint: 'Target 180 menit', tone: 'amber' })}
-        ${statCard({ icon: '🙂', label: 'Mood hari ini', value: today.mood ? moodLabel(today.mood) : '—', hint: today.behaviors?.length ? `${today.behaviors.length} catatan perilaku` : 'Belum ada catatan', tone: 'violet' })}
-      </div>
-      <div class="grid-2">
-        ${scoreCard(score, { subtitle: 'Dihitung otomatis dari catatan harian Anda' })}
-      </div>
-      <div class="card" style="margin-top:18px">
-        <div class="card-head"><div><div class="card-title">Screen time 7 hari</div><div class="card-sub">Batang merah berarti melewati target</div></div><span class="badge ${score.overall >= 80 ? 'green' : score.overall >= 60 ? 'amber' : 'red'}">${escapeHtml(score.label)}</span></div>
-        ${screenChart(score.days.slice(-7), score.target)}
-        <div class="chart-legend"><span><i style="background:#14b8a6"></i>Dalam target</span><span><i style="background:#f43f5e"></i>Melebihi target</span><span><i style="background:#d97706"></i>Target</span></div>
-      </div>
-      <div class="grid-2-1" style="margin-top:18px">
-        <div class="card">
-          <div class="card-head"><div><div class="card-title">Catatan terakhir</div><div class="card-sub">Riwayat pengisian Anda</div></div></div>
-          ${
-            recent.length
-              ? `<ul class="timeline">${recent
-                  .map(
-                    (item) => `<li class="tl-item">
-                      <div class="tl-meta"><span>${item.type}</span><span>${escapeHtml(relativeTime(item.ts))}</span></div>
-                      <strong>${escapeHtml(item.title)}</strong>
-                      ${item.detail ? `<p>${escapeHtml(item.detail)}</p>` : ''}
-                    </li>`
-                  )
-                  .join('')}</ul>`
-              : `<div class="empty"><div class="empty-ico">📝</div>Mulai catat penggunaan gadget, tidur, dan mood anak.</div>`
-          }
+    let selectedDate = null;
+
+    function render() {
+      const selectedDay = selectedDate ? score.days.find((d) => d.date === selectedDate) || null : null;
+      const display = selectedDay || today;
+
+      root.innerHTML =
+        pageHead(
+          `Halo, ${child?.parent_name ? escapeHtml(child.parent_name.split(' ')[0]) : 'Bunda'} ??`,
+          `Pantau keseimbangan gadget ${escapeHtml(child?.name || 'anak')} hari ini.`,
+          `${link('parent', 'gadget', '?? Catat Gadget', true)}
+         ${link('parent', 'sleep', '?? Catat Tidur')}`
+        ) +
+        patientBanner(child, `<span class="badge gray">${escapeHtml(fmtDateLong(new Date()))}</span>`) +
+        `<div class="stat-grid" style="margin-top:18px">
+          ${statCard({ icon: '??', label: selectedDay ? 'Screen time' : 'Screen time hari ini', value: display.screenMin == null ? '?' : fmtDuration(display.screenMin), hint: selectedDay ? fmtDate(display.date) : `Target ${score.target} menit`, tone: display.screenMin > score.target ? 'rose' : '' })}
+          ${statCard({ icon: '??', label: selectedDay ? 'Tidur' : 'Tidur semalam', value: display.sleepMin == null ? '?' : fmtHours(display.sleepMin), hint: selectedDay ? fmtDate(display.date) : 'Target 10?13 jam', tone: 'sky' })}
+          ${statCard({ icon: '??', label: selectedDay ? 'Mood' : 'Mood hari ini', value: display.mood ? moodLabel(display.mood) : '?', hint: selectedDay ? fmtDate(display.date) : (display.behaviors?.length ? `${display.behaviors.length} catatan perilaku` : 'Belum ada catatan'), tone: 'violet' })}
         </div>
-        <div class="stack">
+        <div class="grid-2">
+          ${scoreCard(score, { subtitle: 'Dihitung otomatis dari catatan harian Anda', selectedDay })}
+        </div>
+        <div class="card" style="margin-top:18px">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Screen time harian</div>
+              <div class="card-sub">Geser grafik untuk melihat hari sebelumnya. Klik batang untuk melihat detail hari itu.</div>
+            </div>
+            <span class="badge ${score.overall >= 80 ? 'green' : score.overall >= 60 ? 'amber' : 'red'}">${escapeHtml(score.label)}</span>
+          </div>
+          ${screenChart(score.days, score.target)}
+          <div class="chart-legend"><span><i style="background:#14b8a6"></i>Dalam target</span><span><i style="background:#f43f5e"></i>Melebihi target</span><span><i style="background:#d97706"></i>Target</span></div>
+        </div>
+        <div class="grid-2-1" style="margin-top:18px">
           <div class="card">
-            <div class="card-head"><div><div class="card-title">Materi edukasi</div><div class="card-sub">${materials.length} materi dari Farmasi</div></div></div>
+            <div class="card-head"><div><div class="card-title">Catatan terakhir</div><div class="card-sub">Riwayat pengisian Anda</div></div></div>
             ${
-              materials.slice(0, 2).map(
-                (m) => `<div style="padding:9px 0;border-bottom:1px solid var(--line)">
-                  <div class="cell-title">${escapeHtml(m.title)}</div>
-                  <div class="cell-sub">${escapeHtml(m.category || '-')} · ${escapeHtml(m.audience || '')}</div>
-                </div>`
-              ).join('') || `<div class="empty">Belum ada materi terbit.</div>`
+              recent.length
+                ? `<ul class="timeline">${recent
+                    .map(
+                      (item) => `<li class="tl-item">
+                        <div class="tl-meta"><span>${item.type}</span><span>${escapeHtml(relativeTime(item.ts))}</span></div>
+                        <strong>${escapeHtml(item.title)}</strong>
+                        ${item.detail ? `<p>${escapeHtml(item.detail)}</p>` : ''}
+                      </li>`
+                    )
+                    .join('')}</ul>`
+                : `<div class="empty"><div class="empty-ico">??</div>Mulai catat penggunaan gadget, tidur, dan mood anak.</div>`
             }
-            <div style="margin-top:12px">${link('parent', 'materials', 'Lihat semua materi')}</div>
           </div>
           <div class="card">
-            <div class="card-head"><div><div class="card-title">Menu cepat</div></div></div>
-            <div class="row">${link('parent', 'gadget', '📱 Gadget')}${link('parent', 'sleep', '🌙 Tidur')}${link('parent', 'mood', '🙂 Mood')}</div>
+            <div class="card-head"><div><div class="card-title">Materi edukasi</div><div class="card-sub">Dari farmasi</div></div></div>
+            ${
+              materials.length
+                ? `<div class="list">${materials
+                    .slice(0, 4)
+                    .map((m) => `<a class="list-item" href="#/parent/education"><div class="list-ico">??</div><div style="flex:1;min-width:0"><strong>${escapeHtml(m.title)}</strong><span>${escapeHtml(m.category)}</span></div><span class="badge blue">Baca</span></a>`)
+                    .join('')}</div>`
+                : `<div class="empty" style="padding:18px 0">Belum ada materi terbit.</div>`
+            }
           </div>
-        </div>
-      </div>`;
+        </div>`;
+
+      bindChart();
+    }
+
+    function bindChart() {
+      const scroll = root.querySelector('[data-chart-scroll]');
+      if (scroll) {
+        // scroll to end (latest days) on first render, keep position when selecting
+        if (!scroll.dataset.ready) { scroll.scrollLeft = scroll.scrollWidth; scroll.dataset.ready = '1'; }
+      }
+      root.querySelectorAll('[data-day]').forEach((el) => {
+        try {
+          const d = JSON.parse(decodeURIComponent(el.getAttribute('data-day')));
+          if (selectedDate && d.date === selectedDate) el.classList.add('chart-day-selected');
+        } catch {}
+        el.addEventListener('click', () => {
+          try {
+            const d = JSON.parse(decodeURIComponent(el.getAttribute('data-day')));
+            const next = d.date === selectedDate ? null : d.date;
+            const scrollLeft = root.querySelector('[data-chart-scroll]')?.scrollLeft;
+            selectedDate = next;
+            render();
+            const s = root.querySelector('[data-chart-scroll]');
+            if (s && scrollLeft != null) { s.scrollLeft = scrollLeft; s.dataset.ready = '1'; }
+          } catch {}
+        });
+      });
+      root.querySelector('[data-score-reset]')?.addEventListener('click', () => {
+        selectedDate = null;
+        render();
+      });
+    }
+
+    render();
   } catch (error) {
     root.innerHTML = errorHtml(error);
   }
-}
-
-/* ---------------------------------- gadget -------------------------------- */
-
-async function drawGadget(root) {
-  const rows = await api.get('/api/gadget-logs?limit=120');
-
-  const week = rows.filter((r) => r.date >= new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10));
-  const totalWeek = week.reduce((sum, r) => sum + Number(r.duration_min), 0);
-
-  root.innerHTML =
-    pageHead(
-      'Catatan Penggunaan Gadget',
-      'Catat durasi, perangkat, dan aktivitas layar anak setiap hari.',
-      `<button class="btn primary" data-add>+ Tambah Catatan</button>`
-    ) +
-    `<div class="stat-grid">
-      ${statCard({ icon: '📱', label: 'Total 7 hari', value: fmtDuration(totalWeek), hint: `${week.length} catatan` })}
-      ${statCard({ icon: '⏱️', label: 'Rata-rata / hari', value: week.length ? fmtDuration(Math.round(totalWeek / week.length)) : '—', hint: '7 hari terakhir', tone: 'amber' })}
-      ${statCard({ icon: '📅', label: 'Total catatan', value: rows.length, hint: 'Seluruh riwayat', tone: 'sky' })}
-    </div>
-    <div class="card">
-      <div class="toolbar">
-        <div class="search grow"><input class="input" data-search placeholder="Cari perangkat atau aktivitas…" /></div>
-        <span class="badge gray">${rows.length} catatan</span>
-      </div>
-      <div data-table>${gadgetTable(rows)}</div>
-    </div>`;
-
-  function gadgetTable(list) {
-    return `<div class="table-wrap"><table class="data">
-      <thead><tr><th>Tanggal</th><th>Durasi</th><th>Perangkat</th><th>Aktivitas</th><th>Keterangan</th><th>Aksi</th></tr></thead>
-      <tbody>${list.length
-        ? list
-            .map(
-              (r) => `<tr>
-                <td class="nowrap">${fmtDate(r.date)}</td>
-                <td><span class="badge ${r.duration_min > 60 ? 'red' : 'green'}">${fmtDuration(r.duration_min)}</span></td>
-                <td>${escapeHtml(r.device || '—')}</td>
-                <td>${escapeHtml(r.activity || '—')}</td>
-                <td><span class="small muted">${escapeHtml(r.notes || '—')}</span></td>
-                <td class="actions">
-                  <button class="btn sm" data-edit="${r.id}">Edit</button>
-                  <button class="btn sm danger" data-del="${r.id}">Hapus</button>
-                </td>
-              </tr>`
-            )
-            .join('')
-        : `<tr><td colspan="6"><div class="empty"><div class="empty-ico">📱</div>Belum ada catatan gadget.</div></td></tr>`}</tbody>
-    </table></div>`;
-  }
-
-  function formFor(row = null) {
-    openForm({
-      title: row ? 'Edit Catatan Gadget' : 'Tambah Catatan Gadget',
-      subtitle: 'Catatan ini memengaruhi balance score harian.',
-      fields: [
-        { name: 'date', label: 'Tanggal', type: 'date', required: true },
-        { name: 'duration_min', label: 'Durasi penggunaan (menit)', type: 'number', min: 1, max: 720, required: true, hint: 'Contoh: 1 jam = 60 menit.' },
-        { name: 'device', label: 'Jenis perangkat', type: 'select', required: true, options: DEVICES },
-        { name: 'activity', label: 'Aktivitas', required: true, placeholder: 'Menonton YouTube, bermain game, …' },
-        { name: 'notes', label: 'Keterangan', type: 'textarea', rows: 3, placeholder: 'Contoh: sulit berhenti saat diminta.' },
-      ],
-      values: row || { date: todayISO(), device: 'Handphone', duration_min: 60 },
-      onSubmit: async (values) => {
-        if (row) await api.put(`/api/gadget-logs/${row.id}`, values);
-        else await api.post('/api/gadget-logs', values);
-        toast(row ? 'Catatan gadget diperbarui.' : 'Catatan gadget ditambahkan.');
-        await drawGadget(root);
-      },
-    });
-  }
-
-  function bind(list) {
-    root.querySelectorAll('[data-edit]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const row = list.find((r) => r.id === Number(btn.dataset.edit));
-        if (row) formFor(row);
-      });
-    });
-    root.querySelectorAll('[data-del]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const row = list.find((r) => r.id === Number(btn.dataset.del));
-        if (!row) return;
-        const ok = await confirmDialog({
-          title: 'Hapus catatan gadget',
-          message: `Hapus catatan tanggal <strong>${fmtDate(row.date)}</strong> (${fmtDuration(row.duration_min)})?`,
-        });
-        if (!ok) return;
-        try {
-          await api.del(`/api/gadget-logs/${row.id}`);
-          toast('Catatan gadget dihapus.');
-          await drawGadget(root);
-        } catch (error) {
-          toast(error.message, 'error');
-        }
-      });
-    });
-  }
-
-  root.querySelector('[data-add]').addEventListener('click', () => formFor());
-  root.querySelector('[data-search]').addEventListener('input', (event) => {
-    const term = event.target.value.toLowerCase();
-    const filtered = rows.filter((r) => `${r.device} ${r.activity} ${r.notes || ''}`.toLowerCase().includes(term));
-    root.querySelector('[data-table]').innerHTML = gadgetTable(filtered);
-    bind(filtered);
-  });
-  bind(rows);
 }
 
 export async function gadget(root) {
@@ -243,9 +173,9 @@ async function drawSleep(root) {
       `<button class="btn primary" data-add>+ Tambah Catatan</button>`
     ) +
     `<div class="stat-grid">
-      ${statCard({ icon: '🌙', label: 'Rata-rata tidur', value: avg == null ? '—' : fmtHours(avg), hint: '7 hari terakhir', tone: 'sky' })}
-      ${statCard({ icon: '✅', label: 'Tidur cukup', value: `${week.filter((r) => r.duration_min >= 600).length}/${week.length || 0}`, hint: 'Target ≥10 jam' })}
-      ${statCard({ icon: '📅', label: 'Total catatan', value: rows.length, hint: 'Seluruh riwayat', tone: 'amber' })}
+      ${statCard({ icon: '­ƒîÖ', label: 'Rata-rata tidur', value: avg == null ? 'ÔÇö' : fmtHours(avg), hint: '7 hari terakhir', tone: 'sky' })}
+      ${statCard({ icon: 'Ô£à', label: 'Tidur cukup', value: `${week.filter((r) => r.duration_min >= 600).length}/${week.length || 0}`, hint: 'Target ÔëÑ10 jam' })}
+      ${statCard({ icon: '­ƒôà', label: 'Total catatan', value: rows.length, hint: 'Seluruh riwayat', tone: 'amber' })}
     </div>
     <div class="card">
       <div data-table>${sleepTable(rows)}</div>
@@ -259,11 +189,11 @@ async function drawSleep(root) {
             .map(
               (r) => `<tr>
                 <td class="nowrap">${fmtDate(r.date)}</td>
-                <td>${escapeHtml(r.bedtime || '—')}</td>
-                <td>${escapeHtml(r.wake_time || '—')}</td>
+                <td>${escapeHtml(r.bedtime || 'ÔÇö')}</td>
+                <td>${escapeHtml(r.wake_time || 'ÔÇö')}</td>
                 <td><span class="badge ${r.duration_min >= 600 ? 'green' : 'amber'}">${fmtHours(r.duration_min)}</span></td>
                 <td>${statusBadge(r.quality)}</td>
-                <td><span class="small muted">${escapeHtml(r.notes || '—')}</span></td>
+                <td><span class="small muted">${escapeHtml(r.notes || 'ÔÇö')}</span></td>
                 <td class="actions">
                   <button class="btn sm" data-edit="${r.id}">Edit</button>
                   <button class="btn sm danger" data-del="${r.id}">Hapus</button>
@@ -271,7 +201,7 @@ async function drawSleep(root) {
               </tr>`
             )
             .join('')
-        : `<tr><td colspan="7"><div class="empty"><div class="empty-ico">🌙</div>Belum ada catatan tidur.</div></td></tr>`}</tbody>
+        : `<tr><td colspan="7"><div class="empty"><div class="empty-ico">­ƒîÖ</div>Belum ada catatan tidur.</div></td></tr>`}</tbody>
     </table></div>`;
   }
 
@@ -345,13 +275,12 @@ async function drawMood(root) {
   root.innerHTML =
     pageHead(
       'Catatan Mood Anak',
-      'Catat suasana hati, perilaku, dan aktivitas fisik anak.',
+      'Catat suasana hati dan perilaku anak.',
       `<button class="btn primary" data-add>+ Tambah Catatan</button>`
     ) +
     `<div class="stat-grid">
-      ${statCard({ icon: '😊', label: 'Mood terbanyak', value: week.length ? moodLabel(week[0].mood) : '—', hint: 'Catatan terakhir', tone: 'violet' })}
-      ${statCard({ icon: '🏃', label: 'Rata-rata aktivitas', value: week.length ? fmtDuration(Math.round(week.reduce((s, r) => s + Number(r.activity_min || 0), 0) / week.length)) : '—', hint: '7 hari terakhir', tone: 'amber' })}
-      ${statCard({ icon: '📅', label: 'Total catatan', value: rows.length, hint: 'Seluruh riwayat' })}
+      ${statCard({ icon: '??', label: 'Mood terbanyak', value: week.length ? moodLabel(week[0].mood) : '?', hint: 'Catatan terakhir', tone: 'violet' })}
+      ${statCard({ icon: '??', label: 'Total catatan', value: rows.length, hint: 'Seluruh riwayat' })}
     </div>
     <div class="card">
       <div data-table>${moodTable(rows)}</div>
@@ -359,7 +288,7 @@ async function drawMood(root) {
 
   function moodTable(list) {
     return `<div class="table-wrap"><table class="data">
-      <thead><tr><th>Tanggal</th><th>Mood</th><th>Perilaku</th><th>Aktivitas fisik</th><th>Kondisi</th><th>Aksi</th></tr></thead>
+      <thead><tr><th>Tanggal</th><th>Mood</th><th>Perilaku</th><th>Kondisi</th><th>Aksi</th></tr></thead>
       <tbody>${list.length
         ? list
             .map((r) => {
@@ -368,9 +297,8 @@ async function drawMood(root) {
               return `<tr>
                 <td class="nowrap">${fmtDate(r.date)}</td>
                 <td>${moodLabel(r.mood)}</td>
-                <td style="max-width:260px">${behaviorLabels(behaviors)}</td>
-                <td>${r.activity_min == null ? '—' : fmtDuration(r.activity_min)}</td>
-                <td><span class="small muted">${escapeHtml(r.condition_notes || '—')}</span></td>
+                <td style="max-width:260px">${behaviorLabels(behaviors)}</td>
+                <td><span class="small muted">${escapeHtml(r.condition_notes || '?')}</span></td>
                 <td class="actions">
                   <button class="btn sm" data-edit="${r.id}">Edit</button>
                   <button class="btn sm danger" data-del="${r.id}">Hapus</button>
@@ -378,7 +306,7 @@ async function drawMood(root) {
               </tr>`;
             })
             .join('')
-        : `<tr><td colspan="6"><div class="empty"><div class="empty-ico">🙂</div>Belum ada catatan mood.</div></td></tr>`}</tbody>
+        : `<tr><td colspan="5"><div class="empty"><div class="empty-ico">??</div>Belum ada catatan mood.</div></td></tr>`}</tbody>
     </table></div>`;
   }
 
@@ -396,10 +324,10 @@ async function drawMood(root) {
           type: 'select',
           required: true,
           options: [
-            { value: 'senang', label: '😊 Senang' },
-            { value: 'netral', label: '😐 Netral' },
-            { value: 'rewel', label: '😟 Rewel' },
-            { value: 'marah', label: '😠 Marah' },
+            { value: 'senang', label: '?? Senang' },
+            { value: 'netral', label: '?? Netral' },
+            { value: 'rewel', label: '?? Rewel' },
+            { value: 'marah', label: '?? Marah' },
           ],
         },
         {
@@ -414,13 +342,12 @@ async function drawMood(root) {
             { value: 'kooperatif', label: 'Kooperatif' },
             { value: 'ceria', label: 'Ceria' },
           ],
-        },
-        { name: 'activity_min', label: 'Aktivitas fisik / bermain di luar (menit)', type: 'number', min: 0, max: 600, hint: 'Target WHO: 180 menit/hari.' },
+        },
         { name: 'condition_notes', label: 'Kondisi / catatan', type: 'textarea', rows: 3, placeholder: 'Contoh: tantrum saat gadget diminta.' },
       ],
       values: row
         ? { ...row, behaviors: selected }
-        : { date: todayISO(), mood: 'netral', behaviors: [], activity_min: 120 },
+        : { date: todayISO(), mood: 'netral', behaviors: [] },
       onSubmit: async (values) => {
         if (row) await api.put(`/api/mood-logs/${row.id}`, values);
         else await api.post('/api/mood-logs', values);
@@ -480,10 +407,10 @@ function materialCard(m) {
     </div>
     <h3>${escapeHtml(m.title)}</h3>
     <p>${escapeHtml(m.summary || '')}</p>
-    <div class="small muted">📅 ${fmtDate(m.created_at)} ${m.file_name ? `· 📎 ${escapeHtml(m.file_name)}` : ''}</div>
+    <div class="small muted">­ƒôà ${fmtDate(m.created_at)} ${m.file_name ? `┬À ­ƒôÄ ${escapeHtml(m.file_name)}` : ''}</div>
     <div class="mc-foot">
-      <button class="btn sm" data-read="${m.id}">📖 Baca</button>
-      ${m.stored_name ? `<a class="btn sm primary" href="/api/files/material/${m.id}">⬇ Unduh</a>` : '<span class="small muted">Tanpa berkas</span>'}
+      <button class="btn sm" data-read="${m.id}">­ƒôû Baca</button>
+      ${m.stored_name ? `<a class="btn sm primary" href="/api/files/material/${m.id}">Ô¼ç Unduh</a>` : '<span class="small muted">Tanpa berkas</span>'}
     </div>
   </article>`;
 }
@@ -501,7 +428,7 @@ export async function materials(root, ctx) {
       ) +
       (list.length
         ? `<div class="material-grid">${list.map(materialCard).join('')}</div>`
-        : emptyCard('Belum ada materi edukasi yang diterbitkan Farmasi.', '📚'));
+        : emptyCard('Belum ada materi edukasi yang diterbitkan Farmasi.', '­ƒôÜ'));
 
     root.querySelectorAll('[data-read]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -509,14 +436,14 @@ export async function materials(root, ctx) {
         if (!m) return;
         openModal({
           title: m.title,
-          subtitle: `${m.category || 'Umum'} · untuk ${m.audience || 'Orang Tua'}`,
+          subtitle: `${m.category || 'Umum'} ┬À untuk ${m.audience || 'Orang Tua'}`,
           wide: true,
           body: `<div style="font-size:14px;line-height:1.75;color:var(--ink-700);white-space:pre-line">${escapeHtml(m.content || m.summary || 'Belum ada isi materi.')}</div>
             ${
               m.stored_name
                 ? `<div class="file-box" style="margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-                    <span>📎 ${escapeHtml(m.file_name || 'Berkas materi')} · ${(m.file_size / 1024).toFixed(0)} KB</span>
-                    <a class="btn sm primary" href="/api/files/material/${m.id}">⬇ Unduh materi</a>
+                    <span>­ƒôÄ ${escapeHtml(m.file_name || 'Berkas materi')} ┬À ${(m.file_size / 1024).toFixed(0)} KB</span>
+                    <a class="btn sm primary" href="/api/files/material/${m.id}">Ô¼ç Unduh materi</a>
                   </div>`
                 : ''
             }`,

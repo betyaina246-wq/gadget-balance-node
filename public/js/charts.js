@@ -108,7 +108,7 @@ export function scoreChart(days, { height = 200 } = {}) {
 }
 
 export function screenChart(days, target = 60, { height = 200 } = {}) {
-  const width = 640;
+  const width = Math.max(640, days.length * 44);
   const pad = { l: 34, r: 14, t: 16, b: 26 };
   const plotW = width - pad.l - pad.r;
   const plotH = height - pad.t - pad.b;
@@ -134,7 +134,9 @@ export function screenChart(days, target = 60, { height = 200 } = {}) {
       if (day.screenMin == null) return '';
       const barHeight = Math.max(2, plotH - (y(day.screenMin) - pad.t));
       const color = day.screenMin > target ? '#f43f5e' : '#14b8a6';
-      return `<g>
+      const payload = encodeURIComponent(JSON.stringify({ date: day.date, score: day.score ?? null, screenMin: day.screenMin ?? null, sleepMin: day.sleepMin ?? null, activityMin: day.activityMin ?? null, mood: day.mood ?? null, behaviors: day.behaviors ?? [] }));
+      return `<g class="chart-bar-hit" data-day="${payload}" style="cursor:pointer">
+        <rect x="${(cx - slot / 2).toFixed(1)}" y="${pad.t}" width="${slot.toFixed(1)}" height="${plotH.toFixed(1)}" fill="transparent"></rect>
         <rect x="${(cx - barW / 2).toFixed(1)}" y="${y(day.screenMin).toFixed(1)}" width="${barW.toFixed(1)}" height="${barHeight.toFixed(1)}" rx="3.5" fill="${color}" opacity="0.85">
           <title>${day.date}: ${day.screenMin} menit</title>
         </rect>
@@ -144,10 +146,10 @@ export function screenChart(days, target = 60, { height = 200 } = {}) {
 
   const targetY = y(Math.min(target, max));
   const targetLine = `<line x1="${pad.l}" x2="${width - pad.r}" y1="${targetY}" y2="${targetY}" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5 4" />
-    <text x="${width - pad.r}" y="${targetY - 6}" font-size="9.5" fill="#d97706" text-anchor="end">Target ${target} menit</text>`;
+    <text x="${width - pad.r}" y="${targetY - 6}" font-size="9.5" fill="#d97706" text-anchor="end">Target ${target}</text>`;
 
-  return `<div class="chart-wrap">
-    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Tren screen time">
+  return `<div class="chart-wrap chart-scroll" data-chart-scroll>
+    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Tren screen time" style="min-width:${Math.max(640,width)}px">
       ${grid}
       ${bars}
       ${targetLine}
