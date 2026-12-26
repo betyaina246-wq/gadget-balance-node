@@ -75,7 +75,7 @@ export async function dashboard(root, ctx) {
               materials.slice(0, 2).map(
                 (m) => `<div style=\"padding:9px 0;border-bottom:1px solid var(--line)\">
                   <div class=\"cell-title\">${escapeHtml(m.title)}</div>
-                  <div class=\"cell-sub\">${escapeHtml(m.category || '-')} ? ${escapeHtml(m.audience || '')}</div>
+                  <div class=\"cell-sub\">${escapeHtml(m.category || '-')} · ${escapeHtml(m.audience || '')}</div>
                 </div>`
               ).join('') || `<div class="empty">Belum ada materi terbit.</div>`
             }
