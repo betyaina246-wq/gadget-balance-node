@@ -46,14 +46,6 @@ export async function dashboard(root, ctx) {
     function render() {
       const selectedDay = selectedDate ? days.find((d) => d.date === selectedDate) || null : null;
       const display = selectedDay || score.today || {};
-      const recent = [
-        ...gadget.map((r) => ({ type: '📱 Gadget', title: `${fmtDuration(r.duration_min)} · ${r.device || '-'}`, detail: r.activity || '', ts: r.created_at })),
-        ...sleep.map((r) => ({ type: '🌙 Tidur', title: `${fmtHours(r.duration_min)}`, detail: `${r.bedtime || '-'} – ${r.wake_time || '-'}`, ts: r.created_at })),
-        ...mood.map((r) => ({ type: '🙂 Mood', title: moodLabel(r.mood), detail: r.condition_notes || '', ts: r.created_at })),
-      ]
-        .sort((a, b) => String(b.ts).localeCompare(String(a.ts)))
-        .slice(0, 6);
-
       root.innerHTML =
         pageHead(
           `Halo, ${child?.parent_name ? escapeHtml(child.parent_name.split(' ')[0]) : 'Bunda'} 👋`,
@@ -76,42 +68,25 @@ export async function dashboard(root, ctx) {
           ${screenChart(days, score.target)}
           <div class="chart-legend"><span><i style="background:#14b8a6"></i>Dalam target</span><span><i style="background:#f43f5e"></i>Melebihi target</span><span><i style="background:#d97706"></i>Target</span></div>
         </div>
-        <div class="grid-2-1" style="margin-top:18px">
+        <div class="grid-2" style="margin-top:18px">
           <div class="card">
-            <div class="card-head"><div><div class="card-title">Catatan terakhir</div><div class="card-sub">Riwayat pengisian Anda</div></div></div>
+            <div class="card-head"><div><div class="card-title">Materi edukasi</div><div class="card-sub">${materials.length} materi dari Farmasi</div></div></div>
             ${
-              recent.length
-                ? `<ul class="timeline">${recent
-                    .map(
-                      (item) => `<li class="tl-item">
-                        <div class="tl-meta"><span>${item.type}</span><span>${escapeHtml(relativeTime(item.ts))}</span></div>
-                        <strong>${escapeHtml(item.title)}</strong>
-                        ${item.detail ? `<p>${escapeHtml(item.detail)}</p>` : ''}
-                      </li>`
-                    )
-                    .join('')}</ul>`
-                : `<div class="empty"><div class="empty-ico">📝</div>Mulai catat penggunaan gadget, tidur, dan mood anak.</div>`
+              materials.slice(0, 2).map(
+                (m) => `<div style=\"padding:9px 0;border-bottom:1px solid var(--line)\">
+                  <div class=\"cell-title\">${escapeHtml(m.title)}</div>
+                  <div class=\"cell-sub\">${escapeHtml(m.category || '-')} ? ${escapeHtml(m.audience || '')}</div>
+                </div>`
+              ).join('') || `<div class="empty">Belum ada materi terbit.</div>`
             }
+            <div style="margin-top:12px">${link('parent', 'materials', 'Lihat semua materi')}</div>
           </div>
-          <div class="stack">
-            <div class="card">
-              <div class="card-head"><div><div class="card-title">Materi edukasi</div><div class="card-sub">${materials.length} materi dari Farmasi</div></div></div>
-              ${
-                materials.slice(0, 2).map(
-                  (m) => `<div style="padding:9px 0;border-bottom:1px solid var(--line)">
-                    <div class="cell-title">${escapeHtml(m.title)}</div>
-                    <div class="cell-sub">${escapeHtml(m.category || '-')} · ${escapeHtml(m.audience || '')}</div>
-                  </div>`
-                ).join('') || `<div class="empty">Belum ada materi terbit.</div>`
-              }
-              <div style="margin-top:12px">${link('parent', 'materials', 'Lihat semua materi')}</div>
-            </div>
-            <div class="card">
-              <div class="card-head"><div><div class="card-title">Menu cepat</div></div></div>
-              <div class="row">${link('parent', 'gadget', '📱 Gadget')}${link('parent', 'sleep', '🌙 Tidur')}${link('parent', 'mood', '🙂 Mood')}</div>
-            </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Menu cepat</div></div></div>
+            <div class="row">${link('parent', 'gadget', '?? Gadget')}${link('parent', 'sleep', '?? Tidur')}${link('parent', 'mood', '?? Mood')}</div>
           </div>
         </div>`;
+
       bindChart();
     }
 
