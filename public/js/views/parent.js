@@ -83,7 +83,7 @@ export async function dashboard(root, ctx) {
           </div>
           <div class="card">
             <div class="card-head"><div><div class="card-title">Menu cepat</div></div></div>
-            <div class="row">${link('parent', 'gadget', '?? Gadget')}${link('parent', 'sleep', '?? Tidur')}${link('parent', 'mood', '?? Mood')}</div>
+            <div class="row">${link('parent', 'gadget', '📱 Gadget')}${link('parent', 'sleep', '🌙 Tidur')}${link('parent', 'mood', '🙂 Mood')}</div>
           </div>
         </div>`;
 
