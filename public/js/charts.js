@@ -24,8 +24,8 @@ export function gaugeHtml(score, label = 'Balance score') {
   </div>`;
 }
 
-function xLabels(days, x, y) {
-  const step = Math.max(1, Math.ceil(days.length / 7));
+function xLabels(days, x, y, every = null) {
+  const step = every || Math.max(1, Math.ceil(days.length / 7));
   return days
     .map((day, index) => {
       if (index % step !== 0 && index !== days.length - 1) return '';
@@ -108,7 +108,7 @@ export function scoreChart(days, { height = 200 } = {}) {
 }
 
 export function screenChart(days, target = 60, { height = 200 } = {}) {
-  const width = Math.max(640, days.length * 44);
+  const width = Math.max(640, days.length * 60);
   const pad = { l: 34, r: 14, t: 16, b: 26 };
   const plotW = width - pad.l - pad.r;
   const plotH = height - pad.t - pad.b;
@@ -116,7 +116,7 @@ export function screenChart(days, target = 60, { height = 200 } = {}) {
   const highest = Math.max(target * 1.5, ...values, 120);
   const max = Math.ceil(highest / 60) * 60;
   const slot = plotW / Math.max(days.length, 1);
-  const barW = slot * 0.56;
+  const barW = slot * 0.42;
   const y = (value) => pad.t + plotH * (1 - value / max);
 
   const grid = [0, 0.5, 1]
@@ -140,6 +140,7 @@ export function screenChart(days, target = 60, { height = 200 } = {}) {
         <rect x="${(cx - barW / 2).toFixed(1)}" y="${y(day.screenMin).toFixed(1)}" width="${barW.toFixed(1)}" height="${barHeight.toFixed(1)}" rx="3.5" fill="${color}" opacity="0.85">
           <title>${day.date}: ${day.screenMin} menit</title>
         </rect>
+        <text x="${(cx + barW / 2 + 3).toFixed(1)}" y="${(y(day.screenMin) + 3.5).toFixed(1)}" font-size="9.5" fill="${day.screenMin > target ? '#e11d48' : '#0d9488'}" text-anchor="start">${day.screenMin}</text>
       </g>`;
     })
     .join('');
@@ -153,7 +154,7 @@ export function screenChart(days, target = 60, { height = 200 } = {}) {
       ${grid}
       ${bars}
       ${targetLine}
-      ${xLabels(days, (index) => pad.l + slot * index + slot / 2, height - 8)}
+      ${xLabels(days, (index) => pad.l + slot * index + slot / 2, height - 8, 1)}
     </svg>
   </div>`;
 }
