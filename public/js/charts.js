@@ -108,22 +108,29 @@ export function scoreChart(days, { height = 200 } = {}) {
 }
 
 export function screenChart(days, target = 60, { height = 200 } = {}) {
-  const width = Math.max(640, days.length * 60);
-  const pad = { l: 34, r: 14, t: 16, b: 26 };
+  const width = Math.max(640, days.length * 48);
+  const pad = { l: 42, r: 14, t: 16, b: 26 };
   const plotW = width - pad.l - pad.r;
   const plotH = height - pad.t - pad.b;
   const values = days.map((d) => d.screenMin).filter((v) => v != null);
   const highest = Math.max(target * 1.5, ...values, 120);
   const max = Math.ceil(highest / 60) * 60;
   const slot = plotW / Math.max(days.length, 1);
-  const barW = slot * 0.42;
+  const barW = slot * 0.56;
   const y = (value) => pad.t + plotH * (1 - value / max);
 
-  const grid = [0, 0.5, 1]
+  const ticks = [];
+  for (let value = 0; value <= max; value += 60) ticks.push(value);
+
+  const axis = `<line x1="${pad.l}" x2="${pad.l}" y1="${pad.t}" y2="${pad.t + plotH}" stroke="#cbd5d1" stroke-width="1.2" />
+    <text x="${pad.l - 8}" y="${pad.t - 5}" font-size="9" fill="#94a3b8" text-anchor="end">menit</text>`;
+
+  const grid = ticks
     .map(
-      (fraction) => `<g>
-        <line x1="${pad.l}" x2="${width - pad.r}" y1="${y(max * fraction)}" y2="${y(max * fraction)}" stroke="#eef4f2" stroke-width="1" />
-        <text x="${pad.l - 7}" y="${y(max * fraction) + 3}" font-size="9.5" fill="#a9bab7" text-anchor="end">${Math.round(max * fraction)}</text>
+      (value) => `<g>
+        <line x1="${pad.l}" x2="${width - pad.r}" y1="${y(value)}" y2="${y(value)}" stroke="#eef4f2" stroke-width="1" />
+        <line x1="${pad.l - 4}" x2="${pad.l}" y1="${y(value)}" y2="${y(value)}" stroke="#cbd5d1" stroke-width="1" />
+        <text x="${pad.l - 8}" y="${y(value) + 3}" font-size="10" fill="#64748b" text-anchor="end">${value}</text>
       </g>`
     )
     .join('');
@@ -140,7 +147,6 @@ export function screenChart(days, target = 60, { height = 200 } = {}) {
         <rect x="${(cx - barW / 2).toFixed(1)}" y="${y(day.screenMin).toFixed(1)}" width="${barW.toFixed(1)}" height="${barHeight.toFixed(1)}" rx="3.5" fill="${color}" opacity="0.85">
           <title>${day.date}: ${day.screenMin} menit</title>
         </rect>
-        <text x="${(cx + barW / 2 + 3).toFixed(1)}" y="${(y(day.screenMin) + 3.5).toFixed(1)}" font-size="9.5" fill="${day.screenMin > target ? '#e11d48' : '#0d9488'}" text-anchor="start">${day.screenMin}</text>
       </g>`;
     })
     .join('');
@@ -151,6 +157,7 @@ export function screenChart(days, target = 60, { height = 200 } = {}) {
 
   return `<div class="chart-wrap chart-scroll" data-chart-scroll>
     <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Tren screen time" style="width:${width}px;min-width:${width}px;height:${height}px">
+      ${axis}
       ${grid}
       ${bars}
       ${targetLine}
