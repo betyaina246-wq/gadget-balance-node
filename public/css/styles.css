@@ -1582,6 +1582,20 @@ button {
   height: 220px;
 }
 
+.chart-axis {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42px;
+  background: var(--surface);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.chart-axis svg {
+  display: block;
+}
+
 .chart-bar-hit:hover rect:nth-child(2) {
   opacity: 1;
   filter: brightness(0.95);
