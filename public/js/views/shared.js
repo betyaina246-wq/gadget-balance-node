@@ -41,18 +41,24 @@ export function statCard({ icon = '📊', label, value, hint = '', tone = '' }) 
 }
 
 export function scoreCard(score, { title = 'Balance Score', subtitle = '', mode = 'today', selectedDay = null } = {}) {
-  const day = selectedDay || (mode === 'overall' ? null : score.today) || null;
+  const latestWithData = [...(score.days || [])].reverse().find((d) => d.score != null) || null;
+  const isFallback = !selectedDay && mode !== 'overall' && score.today?.score == null && latestWithData != null;
+  const day = selectedDay || (mode === 'overall' ? null : (score.today?.score != null ? score.today : latestWithData)) || null;
   const value = mode === 'overall' ? score.overall : day?.score;
   const label = mode === 'overall'
     ? score.label
-    : (selectedDay ? (day?.score == null ? 'Belum ada data' : day.score >= 80 ? 'Seimbang' : day.score >= 60 ? 'Cukup' : 'Perlu perhatian') : score.todayLabel);
+    : isFallback
+      ? (value >= 80 ? 'Seimbang' : value >= 60 ? 'Perlu Perhatian' : 'Risiko Tinggi')
+      : (selectedDay ? (day?.score == null ? 'Belum ada data' : day.score >= 80 ? 'Seimbang' : day.score >= 60 ? 'Cukup' : 'Perlu perhatian') : score.todayLabel);
   const tone = value == null ? 'danger' : value >= 80 ? 'success' : value >= 60 ? 'warning' : 'danger';
-  const gaugeLabel = mode === 'overall' ? 'Rata-rata' : (selectedDay ? fmtDate(day.date) : 'Hari ini');
+  const gaugeLabel = mode === 'overall' ? 'Rata-rata' : (selectedDay || isFallback ? fmtDate(day.date) : 'Hari ini');
   const dayTitle = mode === 'overall'
     ? `Rata-rata ${score.days.length} hari terakhir`
-    : (selectedDay
-      ? `Data tanggal <strong>${escapeHtml(fmtDate(day.date))}</strong> · Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '—'}</strong>`
-      : `Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '—'}</strong>`);
+    : (isFallback
+      ? `Belum ada catatan hari ini · data terakhir <strong>${escapeHtml(fmtDate(day.date))}</strong> · Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '—'}</strong>`
+      : (selectedDay
+        ? `Data tanggal <strong>${escapeHtml(fmtDate(day.date))}</strong> · Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '—'}</strong>`
+        : `Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '—'}</strong>`));
 
   return `<div class="card" data-score-card>
     <div class="card-head">

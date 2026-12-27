@@ -45,7 +45,10 @@ export async function dashboard(root, ctx) {
 
     function render() {
       const selectedDay = selectedDate ? days.find((d) => d.date === selectedDate) || null : null;
-      const display = selectedDay || score.today || {};
+      const latestWithData = [...days].reverse().find((d) => d.score != null) || null;
+      const isFallback = !selectedDay && score.today?.score == null && latestWithData != null;
+      const display = selectedDay || (score.today?.score != null ? score.today : (latestWithData || score.today || {}));
+      const dayHint = selectedDay || isFallback ? fmtDate(display.date) : null;
       root.innerHTML =
         pageHead(
           `Halo, ${child?.parent_name ? escapeHtml(child.parent_name.split(' ')[0]) : 'Bunda'} 👋`,
@@ -55,10 +58,10 @@ export async function dashboard(root, ctx) {
         ) +
         patientBanner(child, `<span class="badge gray">${escapeHtml(fmtDateLong(new Date()))}</span>`) +
         `<div class="stat-grid" style="margin-top:18px">
-          ${statCard({ icon: '📱', label: selectedDay ? 'Screen time' : 'Screen time hari ini', value: display.screenMin == null ? '—' : fmtDuration(display.screenMin), hint: selectedDay ? fmtDate(display.date) : `Target ${score.target} menit`, tone: display.screenMin > score.target ? 'rose' : '' })}
-          ${statCard({ icon: '🌙', label: selectedDay ? 'Tidur' : 'Tidur semalam', value: display.sleepMin == null ? '—' : fmtHours(display.sleepMin), hint: selectedDay ? fmtDate(display.date) : 'Target 10–13 jam', tone: 'sky' })}
-          ${statCard({ icon: '🏃', label: 'Aktivitas fisik', value: display.activityMin == null ? '—' : fmtDuration(display.activityMin), hint: selectedDay ? fmtDate(display.date) : 'Target 180 menit', tone: 'amber' })}
-          ${statCard({ icon: '🙂', label: selectedDay ? 'Mood' : 'Mood hari ini', value: display.mood ? moodLabel(display.mood) : '—', hint: selectedDay ? fmtDate(display.date) : (display.behaviors?.length ? `${display.behaviors.length} catatan perilaku` : 'Belum ada catatan'), tone: 'violet' })}
+          ${statCard({ icon: '📱', label: selectedDay || isFallback ? 'Screen time' : 'Screen time hari ini', value: display.screenMin == null ? '—' : fmtDuration(display.screenMin), hint: dayHint || `Target ${score.target} menit`, tone: display.screenMin > score.target ? 'rose' : '' })}
+          ${statCard({ icon: '🌙', label: selectedDay || isFallback ? 'Tidur' : 'Tidur semalam', value: display.sleepMin == null ? '—' : fmtHours(display.sleepMin), hint: dayHint || 'Target 10–13 jam', tone: 'sky' })}
+          ${statCard({ icon: '🏃', label: 'Aktivitas fisik', value: display.activityMin == null ? '—' : fmtDuration(display.activityMin), hint: dayHint || 'Target 180 menit', tone: 'amber' })}
+          ${statCard({ icon: '🙂', label: selectedDay || isFallback ? 'Mood' : 'Mood hari ini', value: display.mood ? moodLabel(display.mood) : '—', hint: dayHint || (display.behaviors?.length ? `${display.behaviors.length} catatan perilaku` : 'Belum ada catatan'), tone: 'violet' })}
         </div>
         <div class="grid-2">
           ${scoreCard(score, { subtitle: 'Dihitung otomatis dari catatan harian Anda', selectedDay })}
