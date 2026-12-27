@@ -60,13 +60,31 @@ export function scoreCard(score, { title = 'Balance Score', subtitle = '', mode 
         ? `Data tanggal <strong>${escapeHtml(fmtDate(day.date))}</strong> · Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '—'}</strong>`
         : `Rata-rata ${score.days.length} hari: <strong>${score.overall ?? '—'}</strong>`));
 
+  const dayOptions = (score.days || [])
+    .filter((d) => d.score != null)
+    .slice()
+    .reverse()
+    .map(
+      (d) => `<option value="${escapeHtml(d.date)}"${selectedDay?.date === d.date ? ' selected' : ''}>${escapeHtml(fmtDate(d.date))} · ${Math.round(d.score)}</option>`
+    )
+    .join('');
+
   return `<div class="card" data-score-card>
     <div class="card-head">
       <div>
         <div class="card-title">${escapeHtml(title)}</div>
         <div class="card-sub">${escapeHtml(subtitle || `Target screen time ${score.target} menit/hari`)}${selectedDay ? ' · <button type="button" class="link-btn" data-score-reset>kembali ke hari ini</button>' : ''}</div>
       </div>
-      <span class="badge ${tone === 'success' ? 'green' : tone === 'warning' ? 'amber' : 'red'}">${escapeHtml(label || 'Belum ada data')}</span>
+      <div class="score-head-tools">
+        <label class="score-day-pick">
+          <span>📅 Pilih hari</span>
+          <select class="select" data-score-day aria-label="Pilih hari untuk melihat Balance Score">
+            <option value=""${selectedDay ? '' : ' selected'}>${score.today?.score == null && latestWithData ? 'Data terakhir' : 'Hari ini'}</option>
+            ${dayOptions}
+          </select>
+        </label>
+        <span class="badge ${tone === 'success' ? 'green' : tone === 'warning' ? 'amber' : 'red'}">${escapeHtml(label || 'Belum ada data')}</span>
+      </div>
     </div>
     <div class="gauge-card">
       ${gaugeHtml(value, gaugeLabel)}
@@ -82,6 +100,21 @@ export function scoreCard(score, { title = 'Balance Score', subtitle = '', mode 
       </div>
     </div>
   </div>`;
+}
+
+export function bindScoreCard(root, onSelect) {
+  const select = root.querySelector('[data-score-day]');
+  const apply = (date) => {
+    const scrollLeft = root.querySelector('[data-chart-scroll]')?.scrollLeft;
+    onSelect(date);
+    const s = root.querySelector('[data-chart-scroll]');
+    if (s && scrollLeft != null) {
+      s.scrollLeft = scrollLeft;
+      s.dataset.ready = '1';
+    }
+  };
+  if (select) select.addEventListener('change', () => apply(select.value || null));
+  root.querySelector('[data-score-reset]')?.addEventListener('click', () => apply(null));
 }
 
 export function patientBanner(child, extra = '') {

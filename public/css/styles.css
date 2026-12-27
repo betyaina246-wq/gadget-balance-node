@@ -1318,6 +1318,41 @@ button {
   margin-top: 2px;
 }
 
+.score-head-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.score-day-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-500);
+  white-space: nowrap;
+}
+
+.score-day-pick .select {
+  width: auto;
+  min-width: 132px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .card-head:has(.score-head-tools) {
+    flex-direction: column;
+  }
+  .score-head-tools {
+    justify-content: flex-start;
+  }
+}
+
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

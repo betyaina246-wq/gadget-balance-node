@@ -19,6 +19,7 @@ import {
   pageHead,
   statCard,
   scoreCard,
+  bindScoreCard,
   patientBanner,
 } from './shared.js';
 import { screenChart } from '../charts.js';
@@ -218,8 +219,8 @@ export async function dashboard(root, ctx) {
           } catch {}
         });
       });
-      root.querySelector('[data-score-reset]')?.addEventListener('click', () => {
-        selectedDate = null;
+      bindScoreCard(root, (date) => {
+        selectedDate = date;
         render();
       });
     }
@@ -571,8 +572,8 @@ export async function monitoring(root, ctx) {
           }
         });
       });
-      root.querySelector('[data-score-reset]')?.addEventListener('click', () => {
-        selectedDate = null;
+      bindScoreCard(root, (date) => {
+        selectedDate = date;
         render();
       });
     }

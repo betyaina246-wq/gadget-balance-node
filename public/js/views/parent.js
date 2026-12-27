@@ -16,7 +16,7 @@ import {
   confirmDialog,
   relativeTime,
 } from '../ui.js';
-import { loadingHtml, errorHtml, pageHead, statCard, scoreCard, patientBanner, emptyCard } from './shared.js';
+import { loadingHtml, errorHtml, pageHead, statCard, scoreCard, bindScoreCard, patientBanner, emptyCard } from './shared.js';
 import { screenChart } from '../charts.js';
 
 const DEVICES = ['Handphone', 'Tablet', 'Televisi', 'Laptop', 'Lainnya'];
@@ -118,8 +118,8 @@ export async function dashboard(root, ctx) {
           } catch {}
         });
       });
-      root.querySelector('[data-score-reset]')?.addEventListener('click', () => {
-        selectedDate = null;
+      bindScoreCard(root, (date) => {
+        selectedDate = date;
         render();
       });
     }
