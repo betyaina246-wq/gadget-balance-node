@@ -108,14 +108,20 @@ export function scoreChart(days, { height = 200 } = {}) {
 }
 
 export function screenChart(days, target = 60, { height = 200 } = {}) {
-  const width = Math.max(640, days.length * 48);
+  const hasData = (d) => d && (d.screenMin != null || d.sleepMin != null || d.activityMin != null || d.mood != null || d.score != null);
+  let start = 0;
+  let end = days.length - 1;
+  while (start <= end && !hasData(days[start])) start += 1;
+  while (end >= start && !hasData(days[end])) end -= 1;
+  const visibleDays = start <= end ? days.slice(start, end + 1) : days.slice(-1);
+  const width = Math.max(640, visibleDays.length * 48);
   const pad = { l: 42, r: 14, t: 16, b: 26 };
   const plotW = width - pad.l - pad.r;
   const plotH = height - pad.t - pad.b;
-  const values = days.map((d) => d.screenMin).filter((v) => v != null);
+  const values = visibleDays.map((d) => d.screenMin).filter((v) => v != null);
   const highest = Math.max(target * 1.5, ...values, 120);
   const max = Math.ceil(highest / 60) * 60;
-  const slot = plotW / Math.max(days.length, 1);
+  const slot = plotW / Math.max(visibleDays.length, 1);
   const barW = slot * 0.56;
   const y = (value) => pad.t + plotH * (1 - value / max);
 
@@ -141,7 +147,7 @@ export function screenChart(days, target = 60, { height = 200 } = {}) {
     )
     .join('');
 
-  const bars = days
+  const bars = visibleDays
     .map((day, index) => {
       const cx = pad.l + slot * index + slot / 2;
       if (day.screenMin == null) return '';
@@ -170,7 +176,7 @@ export function screenChart(days, target = 60, { height = 200 } = {}) {
           ${grid}
           ${bars}
           ${targetLine}
-          ${xLabels(days, (index) => pad.l + slot * index + slot / 2, height - 8, 1)}
+          ${xLabels(visibleDays, (index) => pad.l + slot * index + slot / 2, height - 8, 1)}
         </svg>
       </div>
     </div>
@@ -189,7 +195,7 @@ export function screenChart(days, target = 60, { height = 200 } = {}) {
           .join('')}
         ${bars}
         ${targetLine}
-        ${xLabels(days, (index) => pad.l + slot * index + slot / 2, height - 8, 1)}
+        ${xLabels(visibleDays, (index) => pad.l + slot * index + slot / 2, height - 8, 1)}
       </svg>
     </div>
   </div>`;
