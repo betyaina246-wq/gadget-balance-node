@@ -155,7 +155,7 @@ export async function dashboard(root, ctx) {
           ${scoreCard(score, { subtitle: 'Dari catatan harian orang tua', selectedDay })}
         </div>
         <div class="card" style="margin-top:18px">
-          <div class="card-head"><div><div class="card-title">Screen time harian</div><div class="card-sub">Target ${score.target} menit/hari. Geser grafik untuk melihat hari sebelumnya, klik batang untuk detail.</div></div></div>
+          <div class="card-head"><div><div class="card-title">Screen time harian</div><div class="card-sub">Target ${score.target} menit/hari</div></div></div>
           ${screenChart(days, score.target)}
         </div>
         <div class="card" style="margin-top:18px">
@@ -496,7 +496,6 @@ export async function monitoring(root, ctx) {
       const selectedDay = selectedDate ? days.find((d) => d.date === selectedDate) || null : null;
       const tableRows = days
         .slice()
-        .reverse()
         .map(
           (d) => `<tr data-row-date="${escapeHtml(d.date)}" class="${selectedDate === d.date ? 'row-selected' : ''}" style="cursor:pointer">
             <td class="nowrap">${fmtDate(d.date)}</td>
@@ -521,11 +520,11 @@ export async function monitoring(root, ctx) {
           ${scoreCard(score, { subtitle: 'Dari catatan harian orang tua', selectedDay })}
         </div>
         <div class="card" style="margin-top:18px">
-          <div class="card-head"><div><div class="card-title">Screen time</div><div class="card-sub">Target ${score.target} menit/hari. Geser grafik untuk melihat hari sebelumnya, klik batang untuk detail.</div></div></div>
+          <div class="card-head"><div><div class="card-title">Screen time</div><div class="card-sub">Target ${score.target} menit/hari</div></div></div>
           ${screenChart(days, score.target)}
         </div>
         <div class="card" style="margin-top:18px">
-          <div class="card-head"><div><div class="card-title">Rekap harian</div><div class="card-sub">Diurutkan dari hari terbaru · klik baris untuk detail</div></div></div>
+          <div class="card-head"><div><div class="card-title">Rekap harian</div><div class="card-sub">Dari tanggal pertama sampai hari ini</div></div></div>
           <div class="table-wrap"><table class="data">
             <thead><tr><th>Tanggal</th><th>Screen time</th><th>Tidur</th><th>Aktivitas</th><th>Mood</th><th>Perilaku</th><th>Skor</th></tr></thead>
             <tbody>${tableRows || `<tr><td colspan="7"><div class="empty">Belum ada data.</div></td></tr>`}</tbody>
