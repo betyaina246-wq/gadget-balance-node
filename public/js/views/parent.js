@@ -67,7 +67,7 @@ export async function dashboard(root, ctx) {
           ${scoreCard(score, { subtitle: 'Dihitung otomatis dari catatan harian Anda', selectedDay })}
         </div>
         <div class="card" style="margin-top:18px">
-          <div class="card-head"><div><div class="card-title">Screen time harian</div><div class="card-sub">Target ${score.target} menit/hari</div></div><span class="badge ${score.overall >= 80 ? 'green' : score.overall >= 60 ? 'amber' : 'red'}">${escapeHtml(score.label)}</span></div>
+          <div class="card-head"><div><div class="card-title">Screen time harian</div><div class="card-sub">Target ${score.target} menit/hari<span class="no-print">. Geser grafik untuk melihat hari sebelumnya, klik batang untuk detail hari itu</span></div></div><span class="badge ${score.overall >= 80 ? 'green' : score.overall >= 60 ? 'amber' : 'red'}">${escapeHtml(score.label)}</span></div>
           ${screenChart(days, score.target)}
           <div class="chart-legend"><span><i style="background:#14b8a6"></i>Dalam target</span><span><i style="background:#f43f5e"></i>Melebihi target</span><span><i style="background:#d97706"></i>Target</span></div>
         </div>
