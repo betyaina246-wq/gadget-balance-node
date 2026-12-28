@@ -161,16 +161,37 @@ export function screenChart(days, target = 60, { height = 200 } = {}) {
   const targetLine = `<line x1="${pad.l}" x2="${width - pad.r}" y1="${targetY}" y2="${targetY}" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5 4" />
     <text x="${width - pad.r}" y="${targetY - 6}" font-size="9.5" fill="#d97706" text-anchor="end">Target ${target}</text>`;
 
-  return `<div class="chart-shell" style="position:relative">
-    <div class="chart-wrap chart-scroll" data-chart-scroll>
-      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Tren screen time" style="width:${width}px;min-width:${width}px;height:${height}px">
-        ${grid}
+  const plotWView = width - pad.l;
+  return `<div class="chart-shell">
+    <div class="chart-screen">
+      <div class="chart-scroll" data-chart-scroll>
+        <div class="chart-axis" aria-hidden="true">${axis}</div>
+        <svg class="chart-plot" viewBox="${pad.l} 0 ${plotWView} ${height}" role="img" aria-label="Tren screen time" style="width:${plotWView}px;min-width:${plotWView}px;height:${height}px">
+          ${grid}
+          ${bars}
+          ${targetLine}
+          ${xLabels(days, (index) => pad.l + slot * index + slot / 2, height - 8, 1)}
+        </svg>
+      </div>
+    </div>
+    <div class="chart-print">
+      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Tren screen time" style="width:100%;height:auto;display:block">
+        <line x1="${pad.l}" x2="${pad.l}" y1="${pad.t}" y2="${pad.t + plotH}" stroke="#cbd5d1" stroke-width="1.2" />
+        <text x="${pad.l - 8}" y="${pad.t - 5}" font-size="9" fill="#94a3b8" text-anchor="end">menit</text>
+        ${ticks
+          .map(
+            (value) => `<g>
+              <line x1="${pad.l}" x2="${width - pad.r}" y1="${y(value)}" y2="${y(value)}" stroke="#eef4f2" stroke-width="1" />
+              <line x1="${pad.l - 4}" x2="${pad.l}" y1="${y(value)}" y2="${y(value)}" stroke="#cbd5d1" stroke-width="1" />
+              <text x="${pad.l - 8}" y="${y(value) + 3}" font-size="10" fill="#64748b" text-anchor="end">${value}</text>
+            </g>`
+          )
+          .join('')}
         ${bars}
         ${targetLine}
         ${xLabels(days, (index) => pad.l + slot * index + slot / 2, height - 8, 1)}
       </svg>
     </div>
-    <div class="chart-axis" aria-hidden="true">${axis}</div>
   </div>`;
 }
 

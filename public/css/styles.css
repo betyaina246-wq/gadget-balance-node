@@ -1569,23 +1569,31 @@ button {
   height: auto;
 }
 
-.chart-wrap.chart-scroll {
+.chart-shell {
+  position: relative;
+}
+
+.chart-screen .chart-scroll {
+  display: flex;
+  align-items: flex-start;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   padding-bottom: 4px;
 }
 
-.chart-wrap.chart-scroll svg {
+.chart-screen .chart-plot {
   width: max-content;
-  min-width: 100%;
+  min-width: calc(100% - 42px);
   height: 220px;
+  flex: 0 0 auto;
+  display: block;
 }
 
 .chart-axis {
-  position: absolute;
-  top: 0;
+  position: sticky;
   left: 0;
+  flex: 0 0 42px;
   width: 42px;
   background: var(--surface);
   pointer-events: none;
@@ -1594,6 +1602,10 @@ button {
 
 .chart-axis svg {
   display: block;
+}
+
+.chart-print {
+  display: none;
 }
 
 .chart-bar-hit:hover rect:nth-child(2) {
@@ -2538,9 +2550,15 @@ td.actions .btn {
 
 @media print {
   .sidebar,
-  .topbar,
+  .appbar,
+  .nav-backdrop,
   .head-actions,
-  .no-print {
+  .no-print,
+  .icon-btn,
+  .profile,
+  .dropdown,
+  .score-day-pick,
+  .btn {
     display: none !important;
   }
 
@@ -2561,5 +2579,20 @@ td.actions .btn {
     box-shadow: none;
     border-color: #ccc;
     break-inside: avoid;
+  }
+
+  .chart-screen {
+    display: none !important;
+  }
+
+  .chart-print {
+    display: block !important;
+    width: 100%;
+  }
+
+  .chart-print svg {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
   }
 }
